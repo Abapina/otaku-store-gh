@@ -4,6 +4,8 @@ import NotFound from './NotFound.jsx'
 import { getProductBySlug } from '../lib/catalog.js'
 import { formatPrice } from '../lib/money.js'
 import { categoryColor, categoryEmoji } from '../lib/categoryColors.js'
+import { MAX_QTY, lineFromProduct } from '../lib/cart.js'
+import { useCart } from '../context/CartContext.jsx'
 
 function ProductDetail() {
   const { slug } = useParams()
@@ -11,6 +13,10 @@ function ProductDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [selectedId, setSelectedId] = useState(null)
+  const [qty, setQty] = useState(1)
+  const [added, setAdded] = useState(false)
+  const { addItem } = useCart()
 
   useEffect(() => {
     let ignore = false
@@ -67,9 +73,17 @@ function ProductDetail() {
 
   const image = product.images?.[0]
   const color = categoryColor(product.categories?.slug)
+  // The chosen option, or the first one until the shopper picks
+  const selected = product.variants.find(v => v.id === selectedId) ?? product.variants[0]
+  const price = selected?.price_pesewas ?? product.price_pesewas
   const hasDiscount =
     product.compare_at_price_pesewas != null &&
-    product.compare_at_price_pesewas > product.price_pesewas
+    product.compare_at_price_pesewas > price
+
+  function handleAdd() {
+    addItem(lineFromProduct(product, selected), qty)
+    setAdded(true)
+  }
 
   return (
     <article className="space-y-6">
@@ -103,7 +117,7 @@ function ProductDetail() {
 
           <div className="flex items-baseline gap-3">
             <span className="text-2xl font-semibold text-white">
-              {formatPrice(product.price_pesewas, product.currency)}
+              {formatPrice(price, product.currency)}
             </span>
             {hasDiscount && (
               <span className="text-silver line-through">
@@ -125,28 +139,77 @@ function ProductDetail() {
             )}
           </div>
 
-          {product.variants.length > 0 && (
-            <div className="space-y-2">
-              <h2 className="font-medium text-white">Options</h2>
-              <ul className="space-y-2">
+          {product.variants.length > 1 && (
+            <fieldset className="space-y-2">
+              <legend className="mb-2 font-medium text-white">Options</legend>
+              <div className="flex flex-wrap gap-2">
                 {product.variants.map((variant) => (
-                  <li
+                  <button
                     key={variant.id}
-                    className="flex items-center justify-between gap-4 rounded-lg border border-panel px-4 py-3 text-sm"
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(variant.id)
+                      setAdded(false)
+                    }}
+                    aria-pressed={variant.id === selected.id}
+                    className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold ${
+                      variant.id === selected.id
+                        ? 'bg-accent text-on-accent'
+                        : 'border border-line text-silver'
+                    }`}
                   >
-                    <div>
-                      <p className="text-white">{variant.name}</p>
-                      {variant.sku && <p className="text-xs text-silver">{variant.sku}</p>}
-                    </div>
-                    {variant.price_pesewas != null && (
-                      <span className="text-silver">
-                        {formatPrice(variant.price_pesewas, product.currency)}
-                      </span>
-                    )}
-                  </li>
+                    {variant.name}
+                    {variant.price_pesewas != null &&
+                      ` · ${formatPrice(variant.price_pesewas, product.currency)}`}
+                  </button>
                 ))}
-              </ul>
+              </div>
+            </fieldset>
+          )}
+
+          {selected ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center rounded-full border border-line">
+                  <button
+                    type="button"
+                    onClick={() => setQty(q => Math.max(1, q - 1))}
+                    disabled={qty <= 1}
+                    aria-label="One less"
+                    className="grid h-11 w-11 place-items-center text-lg disabled:opacity-30"
+                  >
+                    −
+                  </button>
+                  <span className="w-6 text-center font-semibold" aria-live="polite">{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty(q => Math.min(MAX_QTY, q + 1))}
+                    disabled={qty >= MAX_QTY}
+                    aria-label="One more"
+                    className="grid h-11 w-11 place-items-center text-lg disabled:opacity-30"
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="min-h-11 flex-1 rounded-xl bg-accent py-3 font-bold text-on-accent transition-transform active:scale-95"
+                >
+                  {product.fulfilment_type === 'pre_order' ? 'Pre-order now' : 'Add to cart'}
+                </button>
+              </div>
+              {added && (
+                <p className="text-sm text-silver" role="status">
+                  Added to your cart.{' '}
+                  <Link to="/cart" className="font-semibold text-accent underline">
+                    View cart
+                  </Link>
+                </p>
+              )}
             </div>
+          ) : (
+            <p className="text-silver">This item is not available to buy right now.</p>
           )}
         </div>
       </div>

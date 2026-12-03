@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import Icon from '../Icon'
 import ScrollToTopButton from '../ScrollToTopButton'
+import { useCart } from '../../context/CartContext'
 import { getTheme, toggleTheme } from '../../lib/theme'
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
 export default function Layout() {
   const [theme, setTheme] = useState(getTheme)
   const { pathname } = useLocation()
+  const { count } = useCart()
 
   return (
     <div className="min-h-screen pb-32">
@@ -62,7 +64,7 @@ export default function Layout() {
             key={tab.to}
             to={tab.to}
             end={tab.end}
-            aria-label={tab.label}
+            aria-label={tab.to === '/cart' && count > 0 ? `Cart, ${count} items` : tab.label}
             className={({ isActive }) =>
               isActive
                 ? 'flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-on-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -71,7 +73,18 @@ export default function Layout() {
           >
             {({ isActive }) => (
               <>
-                <Icon name={tab.icon} />
+                <span className="relative">
+                  <Icon name={tab.icon} />
+                  {tab.to === '/cart' && count > 0 && (
+                    <span
+                      key={count}
+                      className="absolute -right-2.5 -top-2 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-crimson px-1 text-[11px] font-bold leading-none text-white"
+                      aria-hidden="true"
+                    >
+                      {count > 99 ? '99+' : count}
+                    </span>
+                  )}
+                </span>
                 {isActive && tab.label}
               </>
             )}

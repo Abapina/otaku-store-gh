@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import Icon from './Icon'
 import { categoryColor, categoryEmoji } from '../lib/categoryColors'
 import { hasOptions } from '../lib/catalog'
+import { lineFromProduct, singleActiveVariant } from '../lib/cart'
+import { useCart } from '../context/CartContext'
 import { formatPrice } from '../lib/money'
 
 // Presentational card. It receives a product object and shows it.
@@ -10,8 +12,17 @@ import { formatPrice } from '../lib/money'
 //   { name, slug, price_pesewas, compare_at_price_pesewas, currency,
 //     fulfilment_type, lead_time_text, images[], categories{name, slug},
 //     product_variants[] }
-export default function ProductCard({ product, onAdd }) {
+export default function ProductCard({ product }) {
   const [liked, setLiked] = useState(false) // visual only for now
+  const { addItem } = useCart()
+  const [justAdded, setJustAdded] = useState(false)
+  const variant = singleActiveVariant(product)
+
+  function handleAdd() {
+    addItem(lineFromProduct(product, variant))
+    setJustAdded(true)
+    setTimeout(() => setJustAdded(false), 1500)
+  }
   const [slide, setSlide] = useState(0)
   const imageTrackRef = useRef(null)
   const categorySlug = product.categories?.slug
@@ -129,11 +140,14 @@ export default function ProductCard({ product, onAdd }) {
             </Link>
           ) : (
             <button
-              onClick={() => onAdd?.(product)}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-bold text-on-accent transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onClick={handleAdd}
+              disabled={!variant}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-bold text-on-accent transition-transform active:scale-95 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <Icon name="cart" className="h-4 w-4" />
-              Add to cart
+              <span aria-live="polite">
+                {!variant ? 'Unavailable' : justAdded ? 'Added!' : 'Add to cart'}
+              </span>
             </button>
           )}
         </div>
