@@ -60,6 +60,13 @@ export function AuthProvider({ children }) {
         options: { data: { display_name: displayName } }, // display name only, never a role
       }),
     signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
+    // Sends the browser to Google, then back to /login, which forwards to /account.
+    // New Google users get a profile and the 'customer' role from the signup trigger.
+    signInWithGoogle: () =>
+      supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/login` },
+      }),
     signOut: () => supabase.auth.signOut(),
   }
 

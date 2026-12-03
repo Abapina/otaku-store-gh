@@ -20,6 +20,9 @@ order and records each file it has applied, so a file only runs once.
    the public.
 5. **005_storage_policies.sql** — Creates the public `product-images` storage bucket and
    allows only admins to upload, replace, or delete images.
+6. **006_google_display_name.sql** — Updates the signup trigger so people who sign in
+   with Google get their Google name as their display name. New users are still always
+   `customer`.
 
 ## Your connection string
 
@@ -29,7 +32,7 @@ the connection string, and never put it in the app code.
 
 ## Commands
 
-- `npm run db:migrate` — Applies the structure and security migrations (001–003 and 005).
+- `npm run db:migrate` — Applies the structure and security migrations (everything except 004).
 - `npm run db:migrate -- --dry-run` — Shows which files would run, without changing anything.
 - `npm run db:migrate -- --with-seed` — Also applies the demo data migration (004).
 
