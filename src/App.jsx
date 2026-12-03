@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router'
 import Layout from './components/layout/Layout'
 import AdminLayout from './components/layout/AdminLayout'
+import RequireAdmin from './components/RequireAdmin'
 import Home from './pages/Home'
 import Shop from './pages/Shop'
 import ProductDetail from './pages/ProductDetail'
@@ -10,6 +11,7 @@ import Login from './pages/Login'
 import Account from './pages/Account'
 import NotFound from './pages/NotFound'
 import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminProducts from './pages/admin/AdminProducts'
 
 export default function App() {
   return (
@@ -24,8 +26,11 @@ export default function App() {
         <Route path="account" element={<Account />} />
       </Route>
 
-      <Route path="admin" element={<AdminLayout />}>
-        <Route index element={<AdminDashboard />} />
+      <Route path="admin" element={<RequireAdmin />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="products" element={<AdminProducts />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFound />} />
