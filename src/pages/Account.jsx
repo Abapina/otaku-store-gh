@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import MyOrders from '../components/MyOrders'
 
 const inputClass =
   'w-full rounded-xl border border-white/10 bg-panel px-4 py-3 outline-none focus:border-crimson'
@@ -67,6 +68,8 @@ export default function Account() {
         <button className="w-full rounded-xl bg-crimson py-3 font-bold">Save profile</button>
         {status && <p className="text-sm text-silver">{status}</p>}
       </form>
+
+      <MyOrders userId={user.id} />
 
       <button onClick={signOut} className="mt-6 text-sm text-silver underline">
         Log out

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 const LINKS = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/products', label: 'Products' },
+  { to: '/admin/orders', label: 'Orders' },
 ]
 
 export default function AdminLayout() {

@@ -144,13 +144,12 @@ export default function Cart() {
           {hasPreOrder && ' Pre-order items ship when they arrive.'}
           {!checked && ' Checking latest prices...'}
         </p>
-        <button
-          type="button"
-          disabled
-          className="mt-4 w-full rounded-xl bg-accent py-3 font-bold text-on-accent opacity-50"
+        <Link
+          to="/checkout"
+          className="mt-4 block w-full rounded-xl bg-accent py-3 text-center font-bold text-on-accent"
         >
-          Checkout coming soon
-        </button>
+          Checkout
+        </Link>
       </div>
     </section>
   )

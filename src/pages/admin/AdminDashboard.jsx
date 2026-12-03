@@ -19,9 +19,11 @@ export default function AdminDashboard() {
     let cancelled = false
     async function load() {
       // RLS: admins can read every product, including unpublished drafts
-      const { data, error } = await supabase
-        .from('products')
-        .select('id, is_active, fulfilment_type')
+      const [{ data, error }, pendingOrders] = await Promise.all([
+        supabase.from('products').select('id, is_active, fulfilment_type'),
+        // head: true asks only for the count, not the rows
+        supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      ])
       if (cancelled) return
       if (error) {
         setError('Could not load dashboard data.')
@@ -32,6 +34,8 @@ export default function AdminDashboard() {
         published: data.filter(p => p.is_active).length,
         drafts: data.filter(p => !p.is_active).length,
         preorders: data.filter(p => p.fulfilment_type === 'pre_order').length,
+        // '—' if orders cannot be read (for example before migration 007 is run)
+        pendingOrders: pendingOrders.error ? '—' : (pendingOrders.count ?? 0),
       })
     }
     load()
@@ -53,15 +57,24 @@ export default function AdminDashboard() {
           <Stat label="Published" value={stats.published} />
           <Stat label="Drafts" value={stats.drafts} />
           <Stat label="Pre-order items" value={stats.preorders} />
+          <Stat label="Orders awaiting payment" value={stats.pendingOrders} />
         </div>
       )}
 
-      <Link
-        to="/admin/products"
-        className="mt-8 inline-block rounded-xl bg-accent px-5 py-3 font-bold text-on-accent"
-      >
-        Manage products
-      </Link>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link
+          to="/admin/orders"
+          className="inline-block rounded-xl bg-accent px-5 py-3 font-bold text-on-accent"
+        >
+          Manage orders
+        </Link>
+        <Link
+          to="/admin/products"
+          className="inline-block rounded-xl border border-line px-5 py-3 font-bold"
+        >
+          Manage products
+        </Link>
+      </div>
     </section>
   )
 }
