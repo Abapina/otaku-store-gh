@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import Icon from '../Icon'
 import ScrollToTopButton from '../ScrollToTopButton'
 import { useCart } from '../../context/CartContext'
+import { useWishlist } from '../../context/WishlistContext'
 import { getTheme, toggleTheme } from '../../lib/theme'
 
 const TABS = [
@@ -17,6 +18,7 @@ export default function Layout() {
   const [theme, setTheme] = useState(getTheme)
   const { pathname } = useLocation()
   const { count } = useCart()
+  const { error: wishlistError } = useWishlist()
 
   return (
     <div className="min-h-screen pb-32">
@@ -48,6 +50,11 @@ export default function Layout() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-4">
+        {wishlistError && (
+          <p className="mb-3 rounded-xl border border-crimson bg-panel p-3 text-sm" role="alert">
+            {wishlistError}
+          </p>
+        )}
         <div key={pathname} className="animate-fade-up">
           <Outlet />
         </div>

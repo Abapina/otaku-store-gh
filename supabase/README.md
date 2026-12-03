@@ -28,6 +28,8 @@ order and records each file it has applied, so a file only runs once.
    `place_order` function, which uses the real prices from the database, checks stock and
    reserves it. Only admins can change an order's status (`admin_update_order_status`);
    shipping an order takes its items out of stock and cancelling puts them back on sale.
+8. **008_wishlist.sql** — Adds `wishlist_items` (one row per user and product). Customers
+   can only see, add and remove their own rows; unpublished products stay hidden.
 
 ## Your connection string
 

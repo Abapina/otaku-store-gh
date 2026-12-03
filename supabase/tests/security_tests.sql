@@ -142,3 +142,15 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 select public.admin_update_order_status(gen_random_uuid(), 'paid');
 rollback;
+
+-- ===== Wishlist (migration 008) =====
+
+-- TEST M: customer adds to someone else's wishlist. Expected: new row violates row-level security policy
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'customer@test.com'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+insert into public.wishlist_items (user_id, product_id)
+values (gen_random_uuid(), (select id from public.products limit 1));
+rollback;

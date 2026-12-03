@@ -5,6 +5,7 @@ import { categoryColor, categoryEmoji } from '../lib/categoryColors'
 import { hasOptions } from '../lib/catalog'
 import { lineFromProduct, singleActiveVariant } from '../lib/cart'
 import { useCart } from '../context/CartContext'
+import { useWishlist } from '../context/WishlistContext'
 import { formatPrice } from '../lib/money'
 
 // Presentational card. It receives a product object and shows it.
@@ -13,7 +14,8 @@ import { formatPrice } from '../lib/money'
 //     fulfilment_type, lead_time_text, images[], categories{name, slug},
 //     product_variants[] }
 export default function ProductCard({ product }) {
-  const [liked, setLiked] = useState(false) // visual only for now
+  const wishlist = useWishlist()
+  const liked = wishlist.has(product.id)
   const { addItem } = useCart()
   const [justAdded, setJustAdded] = useState(false)
   const variant = singleActiveVariant(product)
@@ -72,7 +74,8 @@ export default function ProductCard({ product }) {
         )}
 
         <button
-          onClick={() => setLiked(v => !v)}
+          onClick={() => wishlist.toggle(product.id)}
+          aria-pressed={liked}
           aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
           className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-black/60 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >

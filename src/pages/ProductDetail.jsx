@@ -6,6 +6,8 @@ import { formatPrice } from '../lib/money.js'
 import { categoryColor, categoryEmoji } from '../lib/categoryColors.js'
 import { MAX_QTY, lineFromProduct } from '../lib/cart.js'
 import { useCart } from '../context/CartContext.jsx'
+import { useWishlist } from '../context/WishlistContext.jsx'
+import Icon from '../components/Icon.jsx'
 
 function ProductDetail() {
   const { slug } = useParams()
@@ -17,6 +19,7 @@ function ProductDetail() {
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
   const { addItem } = useCart()
+  const wishlist = useWishlist()
 
   useEffect(() => {
     let ignore = false
@@ -113,7 +116,22 @@ function ProductDetail() {
             </p>
           )}
 
-          <h1 className="text-3xl font-semibold text-white">{product.name}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-3xl font-semibold text-white">{product.name}</h1>
+            <button
+              type="button"
+              onClick={() => wishlist.toggle(product.id)}
+              aria-pressed={wishlist.has(product.id)}
+              aria-label={wishlist.has(product.id) ? 'Remove from wishlist' : 'Add to wishlist'}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-crimson"
+            >
+              <Icon
+                name="heart"
+                filled={wishlist.has(product.id)}
+                className={`h-5 w-5 ${wishlist.has(product.id) ? 'animate-pop' : ''}`}
+              />
+            </button>
+          </div>
 
           <div className="flex items-baseline gap-3">
             <span className="text-2xl font-semibold text-white">
