@@ -23,6 +23,11 @@ order and records each file it has applied, so a file only runs once.
 6. **006_google_display_name.sql** — Updates the signup trigger so people who sign in
    with Google get their Google name as their display name. New users are still always
    `customer`.
+7. **007_orders.sql** — Adds `orders` and `order_items`. Customers can only read their
+   own orders and can never write these tables directly. Orders are created only by the
+   `place_order` function, which uses the real prices from the database, checks stock and
+   reserves it. Only admins can change an order's status (`admin_update_order_status`);
+   shipping an order takes its items out of stock and cancelling puts them back on sale.
 
 ## Your connection string
 
