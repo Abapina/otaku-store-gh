@@ -11,6 +11,7 @@ export default function Login() {
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   // If Google sign-in failed, Supabase sends the user back here with the reason in the URL
@@ -36,6 +37,10 @@ export default function Login() {
     setMessage('')
     if (password.length < 8) {
       setError('Password must be at least 8 characters.')
+      return
+    }
+    if (mode === 'signup' && password !== confirmPassword) {
+      setError('Passwords do not match.')
       return
     }
     setBusy(true)
@@ -101,6 +106,17 @@ export default function Login() {
           autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
           required
         />
+        {mode === 'signup' && (
+          <input
+            className={inputClass}
+            type="password"
+            placeholder="Confirm password"
+            value={confirmPassword}
+            onChange={e => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        )}
 
         {error && <p className="text-sm text-red-400">{error}</p>}
         {message && <p className="text-sm text-silver">{message}</p>}
@@ -118,6 +134,7 @@ export default function Login() {
           setMode(mode === 'signin' ? 'signup' : 'signin')
           setError('')
           setMessage('')
+          setConfirmPassword('')
         }}
         className="mt-4 text-sm text-silver underline"
       >
