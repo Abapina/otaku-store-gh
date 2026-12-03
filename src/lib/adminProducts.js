@@ -147,3 +147,61 @@ export async function saveProduct({ id, fields, stock }) {
 
   return productId
 }
+
+// ---------- Options (variants) and their stock ----------
+
+// All of a product's options, oldest first, with their stock row
+export async function getVariants(productId) {
+  const { data, error } = await supabase
+    .from('product_variants')
+    .select('id, name, sku, price_pesewas, is_active, created_at, inventory(on_hand, reserved, reorder_threshold)')
+    .eq('product_id', productId)
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return data.map(v => {
+    const inv = Array.isArray(v.inventory) ? v.inventory[0] : v.inventory
+    return {
+      ...v,
+      on_hand: inv?.on_hand ?? 0,
+      reserved: inv?.reserved ?? 0,
+      reorder_threshold: inv?.reorder_threshold ?? 0,
+    }
+  })
+}
+
+function variantError(error, fallback) {
+  if (error?.code === '23505') return 'That SKU is already used by another option.'
+  if (error?.code === '23514') return 'Stock cannot go below what is already reserved by orders.'
+  return fallback
+}
+
+// Creates or updates one option and its stock row.
+// fields: { name, sku, price_pesewas, is_active }; stock: { onHand, reorderThreshold }
+export async function saveVariant({ id, productId, fields, stock }) {
+  let variantId = id
+  if (variantId) {
+    const { data, error } = await supabase
+      .from('product_variants')
+      .update(fields)
+      .eq('id', variantId)
+      .select('id')
+    if (error || !data?.length) throw new Error(variantError(error, 'Could not save this option.'))
+  } else {
+    const { data, error } = await supabase
+      .from('product_variants')
+      .insert({ ...fields, product_id: productId })
+      .select('id')
+      .single()
+    if (error) throw new Error(variantError(error, 'Could not add this option.'))
+    variantId = data.id
+  }
+
+  // Only on_hand and reorder_threshold are sent, so "reserved" is never touched
+  const { error } = await supabase.from('inventory').upsert({
+    variant_id: variantId,
+    on_hand: stock.onHand,
+    reorder_threshold: stock.reorderThreshold,
+  })
+  if (error) throw new Error(variantError(error, 'Option saved, but its stock could not be updated.'))
+}
+

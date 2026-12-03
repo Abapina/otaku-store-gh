@@ -9,6 +9,7 @@ import {
   slugify,
   uploadProductImage,
 } from '../../lib/adminProducts'
+import AdminVariants from './AdminVariants'
 
 const inputClass =
   'w-full rounded-xl border border-line bg-panel px-4 py-3 outline-none focus:border-accent'
@@ -41,7 +42,6 @@ function ProductForm({ id }) {
 
   const [form, setForm] = useState(EMPTY)
   const [categories, setCategories] = useState([])
-  const [variantCount, setVariantCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [slugTouched, setSlugTouched] = useState(isEdit)
@@ -68,7 +68,6 @@ function ProductForm({ id }) {
             )
             const first = variants[0]
             const inv = Array.isArray(first?.inventory) ? first.inventory[0] : first?.inventory
-            setVariantCount(variants.length)
             setForm({
               name: product.name,
               slug: product.slug,
@@ -166,8 +165,9 @@ function ProductForm({ id }) {
         images: form.images,
         is_active: form.isActive,
       },
-      // Products with several variants get per-variant stock in a later step
-      stock: variantCount > 1 ? null : { onHand, reorderThreshold },
+      // New products get a first option with this stock. When editing,
+      // stock is managed per option in the "Options and stock" panel.
+      stock: isEdit ? null : { onHand, reorderThreshold },
     }
   }
 
@@ -305,11 +305,7 @@ function ProductForm({ id }) {
               onChange={e => update('leadTimeText', e.target.value)}
             />
           </Field>
-        ) : variantCount > 1 ? (
-          <p className="text-sm text-silver">
-            This product has {variantCount} variants. Stock per variant can be edited in a later step.
-          </p>
-        ) : (
+        ) : isEdit ? null : (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="In stock">
               <input
@@ -385,7 +381,21 @@ function ProductForm({ id }) {
         >
           {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create product'}
         </button>
+        {!isEdit && (
+          <p className="text-center text-xs text-silver">
+            After creating, open Edit to add sizes or other options.
+          </p>
+        )}
       </form>
+
+      {isEdit && (
+        <AdminVariants
+          productId={id}
+          productPrice={cedisToPesewas(form.price) ?? 0}
+          currency="GHS"
+          isPreOrder={isPre}
+        />
+      )}
     </section>
   )
 }
