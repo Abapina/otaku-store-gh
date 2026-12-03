@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import NotFound from './NotFound.jsx'
 import { getProductBySlug } from '../lib/catalog.js'
 import { formatPrice } from '../lib/money.js'
+import { categoryColor, categoryEmoji } from '../lib/categoryColors.js'
 
 function ProductDetail() {
   const { slug } = useParams()
@@ -65,6 +66,7 @@ function ProductDetail() {
   if (!product) return <NotFound />
 
   const image = product.images?.[0]
+  const color = categoryColor(product.categories?.slug)
   const hasDiscount =
     product.compare_at_price_pesewas != null &&
     product.compare_at_price_pesewas > product.price_pesewas
@@ -80,8 +82,12 @@ function ProductDetail() {
           {image ? (
             <img src={image} alt={product.name} className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-silver">
-              No image
+            <div
+              className="flex h-full items-center justify-center text-8xl"
+              style={{ background: `linear-gradient(135deg, ${color}33, ${color}0d)` }}
+              aria-hidden="true"
+            >
+              {categoryEmoji(product.categories?.slug)}
             </div>
           )}
         </div>

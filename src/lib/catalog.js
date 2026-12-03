@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 
-function productFields({ withInnerCategory = false } = {}) {
+function productFields({ withInnerCategory = false, withVariants = false } = {}) {
   return [
     'id',
     'name',
@@ -15,6 +15,7 @@ function productFields({ withInnerCategory = false } = {}) {
     'is_active',
     'created_at',
     `categories${withInnerCategory ? '!inner' : ''}(id, name, slug)`,
+    ...(withVariants ? ['product_variants(id, is_active)'] : []),
   ].join(', ')
 }
 
@@ -32,7 +33,7 @@ export async function getCategories() {
 export async function getProducts({ categorySlug } = {}) {
   let query = supabase
     .from('products')
-    .select(productFields({ withInnerCategory: Boolean(categorySlug) }))
+    .select(productFields({ withInnerCategory: Boolean(categorySlug), withVariants: true }))
     .eq('is_active', true)
     .order('created_at', { ascending: true })
 
@@ -67,4 +68,18 @@ export async function getProductBySlug(slug) {
   if (variantsError) throw variantsError
 
   return { ...data, variants: variants ?? [] }
+}
+
+// True when a product (from getProducts) has more than one active variant,
+// so the shopper must pick one on the product page before adding to cart.
+export function hasOptions(product) {
+  const variants = product.product_variants ?? []
+  return variants.filter(v => v.is_active).length > 1
+}
+
+// The newest products first, for the Home page's featured section.
+export function newestProducts(products, count = 4) {
+  return [...products]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, count)
 }

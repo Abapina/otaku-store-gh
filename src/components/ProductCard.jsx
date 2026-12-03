@@ -1,18 +1,21 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Icon from './Icon'
-import { categoryColor } from '../lib/categoryColors'
+import { categoryColor, categoryEmoji } from '../lib/categoryColors'
+import { hasOptions } from '../lib/catalog'
 import { formatPrice } from '../lib/money'
 
 // Presentational card. It receives a product object and shows it.
-// product: { name, slug, categoryName, categorySlug, price_pesewas,
-//   compare_at_price_pesewas, currency, fulfilment_type, lead_time_text,
-//   images[], emoji, hasOptions }
+// product: a row from getProducts() in lib/catalog.js:
+//   { name, slug, price_pesewas, compare_at_price_pesewas, currency,
+//     fulfilment_type, lead_time_text, images[], categories{name, slug},
+//     product_variants[] }
 export default function ProductCard({ product, onAdd }) {
   const [liked, setLiked] = useState(false) // visual only for now
   const [slide, setSlide] = useState(0)
   const imageTrackRef = useRef(null)
-  const color = categoryColor(product.categorySlug)
+  const categorySlug = product.categories?.slug
+  const color = categoryColor(categorySlug)
   const images = product.images ?? []
   const discount = product.compare_at_price_pesewas
     ? Math.round((1 - product.price_pesewas / product.compare_at_price_pesewas) * 100)
@@ -45,7 +48,7 @@ export default function ProductCard({ product, onAdd }) {
               style={{ background: `linear-gradient(135deg, ${color}33, ${color}0d)` }}
               aria-hidden="true"
             >
-              {product.emoji ?? '🎌'}
+              {categoryEmoji(categorySlug)}
             </div>
           )}
         </Link>
@@ -90,7 +93,7 @@ export default function ProductCard({ product, onAdd }) {
 
       <div className="flex flex-1 flex-col p-3">
         <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color }}>
-          {product.categoryName}
+          {product.categories?.name}
         </p>
         <h3 className="mt-1 line-clamp-2 min-h-10 font-semibold leading-tight">{product.name}</h3>
 
@@ -116,7 +119,7 @@ export default function ProductCard({ product, onAdd }) {
         </div>
 
         <div className="mt-auto pt-3">
-          {product.hasOptions ? (
+          {hasOptions(product) ? (
             <Link
               to={`/product/${product.slug}`}
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-fg/5 py-2.5 text-sm font-semibold transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

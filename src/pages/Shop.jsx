@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
-import { DEMO_CATEGORIES, DEMO_PRODUCTS } from '../data/demoProducts'
+import { CatalogError, ProductGridSkeleton } from '../components/CatalogStatus'
 import { categoryColor } from '../lib/categoryColors'
+import { useCatalog } from '../lib/useCatalog'
 
 export default function Shop() {
+  const { products, categories, loading, error, retry } = useCatalog()
   const [params, setParams] = useSearchParams()
   const category = params.get('category') ?? 'all'
   const [query, setQuery] = useState('')
@@ -15,19 +17,21 @@ export default function Shop() {
     setParams(slug === 'all' ? {} : { category: slug })
   }
 
-  const shown = DEMO_PRODUCTS.filter(
+  const shown = products.filter(
     p =>
-      (category === 'all' || p.categorySlug === category) &&
+      (category === 'all' || p.categories?.slug === category) &&
       (fulfilment === 'all' || p.fulfilment_type === fulfilment) &&
       p.name.toLowerCase().includes(query.trim().toLowerCase())
   )
 
-  const activeName = DEMO_CATEGORIES.find(c => c.slug === category)?.name ?? 'All products'
+  const activeName = categories.find(c => c.slug === category)?.name ?? 'All products'
 
   return (
     <section>
       <h1 className="font-display text-4xl font-bold">Shop</h1>
-      <p className="text-silver">Browse {DEMO_PRODUCTS.length} products</p>
+      <p className="text-silver">
+        {loading ? 'Loading products…' : `Browse ${products.length} products`}
+      </p>
 
       <label className="mt-4 flex min-h-12 items-center gap-3 rounded-full border border-line bg-panel px-4 focus-within:border-accent">
         <Icon name="search" className="h-5 w-5 shrink-0 text-silver" />
@@ -50,7 +54,7 @@ export default function Shop() {
         >
           All
         </button>
-        {DEMO_CATEGORIES.map(c => {
+        {categories.map(c => {
           const color = categoryColor(c.slug)
           const active = category === c.slug
           return (
@@ -89,15 +93,23 @@ export default function Shop() {
       </div>
 
       <h2 className="mt-8 font-display text-3xl font-bold">{activeName}</h2>
-      <p className="text-silver">{shown.length} items</p>
+      {!loading && !error && (
+        <p className="text-silver">{shown.length} {shown.length === 1 ? 'item' : 'items'}</p>
+      )}
 
-      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {shown.map(p => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
+      {error && <CatalogError error={error} onRetry={retry} />}
 
-      {shown.length === 0 && (
+      {loading && <ProductGridSkeleton count={8} />}
+
+      {!loading && !error && (
+        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {shown.map(p => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && shown.length === 0 && (
         <div className="mt-10 rounded-3xl border border-line bg-panel px-6 py-10 text-center">
           <h3 className="font-display text-2xl font-semibold">Nothing here yet</h3>
           <p className="mt-2 text-silver">
