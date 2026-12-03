@@ -9,7 +9,7 @@ import Cart from './pages/Cart'
 import Login from './pages/Login'
 import Account from './pages/Account'
 import NotFound from './pages/NotFound'
-import AdminDashboard from './pages/admin/AdminDashboard.jsx/index.jsx'
+import AdminDashboard from './pages/admin/AdminDashboard'
 
 export default function App() {
   return (

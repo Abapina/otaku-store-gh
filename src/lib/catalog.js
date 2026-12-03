@@ -68,13 +68,3 @@ export async function getProductBySlug(slug) {
 
   return { ...data, variants: variants ?? [] }
 }
-
-export function formatPrice(pesewas, currency = 'GHS') {
-  if (pesewas == null) return ''
-
-  return new Intl.NumberFormat('en-GH', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-  }).format(pesewas / 100)
-}

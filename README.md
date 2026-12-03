@@ -1,16 +1,61 @@
-# React + Vite
+# Otaku Store GH
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An online store for anime-inspired clothes and accessories, priced in Ghana cedis.
 
-Currently, two official plugins are available:
+Built with React 19, Vite, Tailwind CSS v4, React Router, and Supabase (Postgres, Auth,
+Storage).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Getting started
 
-## React Compiler
+1. Install dependencies:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+   ```sh
+   npm install
+   ```
 
-## Expanding the ESLint configuration
+2. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and anon key:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+   ```
+   VITE_SUPABASE_URL=
+   VITE_SUPABASE_ANON_KEY=
+   ```
+
+3. Set up the database. See [supabase/README.md](supabase/README.md) for the migration
+   runner (`npm run db:migrate`) and the security tests.
+
+4. Start the dev server:
+
+   ```sh
+   npm run dev
+   ```
+
+## Scripts
+
+| Command              | What it does                                  |
+| -------------------- | --------------------------------------------- |
+| `npm run dev`        | Start the dev server                          |
+| `npm run build`      | Build for production into `dist/`             |
+| `npm run preview`    | Serve the production build locally            |
+| `npm run lint`       | Run ESLint                                    |
+| `npm run db:migrate` | Apply database migrations (see supabase docs) |
+
+## Project layout
+
+```
+src/
+  components/   Shared UI (ProductCard, Icon, layouts)
+  context/      AuthContext: session, sign in/up, and the user's role
+  lib/          Supabase client, catalog queries, money formatting, theme
+  pages/        Route pages (Home, Shop, ProductDetail, Cart, Account, admin/...)
+  data/         Temporary demo data, to be replaced by Supabase queries
+supabase/
+  migrations/   Numbered SQL migrations (tables, RLS, storage policies, seed)
+  tests/        Security tests to run in the Supabase SQL Editor
+scripts/
+  migrate.mjs   Migration runner
+```
+
+## Money
+
+Prices are stored as integer **pesewas** (`price_pesewas`). `src/lib/money.js` formats
+them for display only. Totals that matter must be calculated on the server.

@@ -6,7 +6,8 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
-  const [role, setRole] = useState(null) // 'customer' | 'admin' | null
+  // The loaded role, tagged with the user it belongs to, so a stale role is never used
+  const [loadedRole, setLoadedRole] = useState({ userId: null, role: null })
 
   // 1. Track the login session
   useEffect(() => {
@@ -23,10 +24,7 @@ export function AuthProvider({ children }) {
   // 2. Load this user's own role (RLS only lets them read their own row)
   const userId = session?.user?.id ?? null
   useEffect(() => {
-    if (!userId) {
-      setRole(null)
-      return
-    }
+    if (!userId) return
     let cancelled = false
     supabase
       .from('user_roles')
@@ -36,12 +34,16 @@ export function AuthProvider({ children }) {
       .then(({ data, error }) => {
         if (cancelled) return
         if (error) console.error('Could not load role', error.message)
-        setRole(data?.role ?? 'customer') // if anything goes wrong, assume NOT admin
+        // if anything goes wrong, assume NOT admin
+        setLoadedRole({ userId, role: data?.role ?? 'customer' })
       })
     return () => {
       cancelled = true
     }
   }, [userId])
+
+  // 'customer' | 'admin' | null (null = logged out, or still loading for this user)
+  const role = userId && loadedRole.userId === userId ? loadedRole.role : null
 
   const ready = !authLoading && (!userId || role !== null)
 

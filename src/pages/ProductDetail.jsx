@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import NotFound from './NotFound.jsx'
-import { formatPrice, getProductBySlug } from '../lib/catalog.js'
+import { getProductBySlug } from '../lib/catalog.js'
+import { formatPrice } from '../lib/money.js'
 
 function ProductDetail() {
   const { slug } = useParams()
