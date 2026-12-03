@@ -1,48 +1,83 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import Icon from '../Icon'
+import ScrollToTopButton from '../ScrollToTopButton'
+import { getTheme, toggleTheme } from '../../lib/theme'
 
-const navigationItems = [
-  { label: 'Home', to: '/', end: true },
-  { label: 'Shop', to: '/shop' },
-  { label: 'Cart', to: '/cart' },
-  { label: 'Account', to: '/account' },
+const TABS = [
+  { to: '/', label: 'Home', icon: 'home', end: true },
+  { to: '/shop', label: 'Shop', icon: 'store' },
+  { to: '/wishlist', label: 'Wishlist', icon: 'heart' },
+  { to: '/cart', label: 'Cart', icon: 'cart' },
+  { to: '/account', label: 'Account', icon: 'user' },
 ]
 
-function Layout() {
+export default function Layout() {
+  const [theme, setTheme] = useState(getTheme)
+  const { pathname } = useLocation()
+
   return (
-    <div className="min-h-screen bg-ink text-white">
-      <header className="sticky top-0 z-10 border-b border-panel bg-ink">
-        <div className="mx-auto max-w-5xl px-5 py-4">
-          <Link aria-label="Otaku Store home" className="text-lg font-bold tracking-widest" to="/">
-            OTAKU <span className="text-crimson">STORE</span>
+    <div className="min-h-screen pb-32">
+      <header className="sticky top-0 z-10 bg-ink/90 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+          <Link to="/" className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-on-accent">
+              <Icon name="store" className="h-5 w-5" />
+            </span>
+            <span className="font-display text-xl font-bold tracking-tight">Otaku Store</span>
           </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/shop"
+              aria-label="Search the shop"
+              className="grid h-11 w-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Icon name="search" />
+            </Link>
+            <button
+              onClick={() => setTheme(toggleTheme())}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="grid h-11 w-11 place-items-center rounded-full text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 pb-28 pt-8">
-        <Outlet />
+      <main className="mx-auto max-w-5xl px-4 py-4">
+        <div key={pathname} className="animate-fade-up">
+          <Outlet />
+        </div>
       </main>
 
+      <ScrollToTopButton />
+
       <nav
-        aria-label="Main navigation"
-        className="fixed bottom-4 left-1/2 z-20 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-around rounded-full border border-panel bg-panel p-2 shadow-lg"
+        className="fixed inset-x-3 mx-auto flex max-w-xl items-center justify-between rounded-full border border-line bg-panel/95 p-2 backdrop-blur"
+        style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
       >
-        {navigationItems.map(({ label, to, end }) => (
+        {TABS.map(tab => (
           <NavLink
-            key={to}
-            to={to}
-            end={end}
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            aria-label={tab.label}
             className={({ isActive }) =>
-              `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                isActive ? 'bg-crimson text-white' : 'text-silver hover:text-white'
-              }`
+              isActive
+                ? 'flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-on-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                : 'grid h-11 w-11 place-items-center rounded-full text-silver transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
             }
           >
-            {label}
+            {({ isActive }) => (
+              <>
+                <Icon name={tab.icon} />
+                {isActive && tab.label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
     </div>
   )
 }
-
-export default Layout
