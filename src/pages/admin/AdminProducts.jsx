@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { formatPrice } from '../../lib/money'
 
@@ -21,26 +21,32 @@ export default function AdminProducts() {
   const [products, setProducts] = useState(null)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState(null)
-
-  const load = useCallback(async () => {
-    // RLS: only admins can read unpublished products, inventory and variants
-    const { data, error } = await supabase
-      .from('products')
-      .select(
-        'id, name, price_pesewas, currency, fulfilment_type, lead_time_text, is_active, categories(name), product_variants(inventory(on_hand, reorder_threshold))'
-      )
-      .order('created_at', { ascending: false })
-    if (error) {
-      setError('Could not load products.')
-      return
-    }
-    setError('')
-    setProducts(data)
-  }, [])
+  // Bumping this number tells the effect below to fetch the list again
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
+    let cancelled = false
+    async function load() {
+      // RLS: only admins can read unpublished products, inventory and variants
+      const { data, error } = await supabase
+        .from('products')
+        .select(
+          'id, name, price_pesewas, currency, fulfilment_type, lead_time_text, is_active, categories(name), product_variants(inventory(on_hand, reorder_threshold))'
+        )
+        .order('created_at', { ascending: false })
+      if (cancelled) return
+      if (error) {
+        setError('Could not load products.')
+        return
+      }
+      setError('')
+      setProducts(data)
+    }
     load()
-  }, [load])
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
 
   async function togglePublish(p) {
     setBusyId(p.id)
@@ -55,7 +61,7 @@ export default function AdminProducts() {
       setError('Could not update this product.')
       return
     }
-    load()
+    setReloadKey(k => k + 1)
   }
 
   return (
