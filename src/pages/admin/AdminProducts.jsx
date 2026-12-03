@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { formatPrice } from '../../lib/money'
 
@@ -66,8 +67,15 @@ export default function AdminProducts() {
 
   return (
     <section>
-      <h1 className="font-display text-3xl font-bold">Products</h1>
-      <p className="text-silver">Add and edit forms arrive in the next step.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-bold">Products</h1>
+        <Link
+          to="/admin/products/new"
+          className="rounded-xl bg-accent px-5 py-2.5 font-bold text-on-accent"
+        >
+          Add product
+        </Link>
+      </div>
 
       {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
       {!products && !error && <p className="mt-4 text-silver">Loading...</p>}
@@ -111,13 +119,21 @@ export default function AdminProducts() {
                 </div>
               </div>
 
-              <button
-                onClick={() => togglePublish(p)}
-                disabled={busyId === p.id}
-                className="rounded-xl border border-line px-4 py-2 text-sm font-semibold disabled:opacity-50"
-              >
-                {p.is_active ? 'Unpublish' : 'Publish'}
-              </button>
+              <div className="flex gap-2">
+                <Link
+                  to={`/admin/products/${p.id}/edit`}
+                  className="rounded-xl border border-line px-4 py-2 text-sm font-semibold"
+                >
+                  Edit
+                </Link>
+                <button
+                  onClick={() => togglePublish(p)}
+                  disabled={busyId === p.id}
+                  className="rounded-xl border border-line px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                >
+                  {p.is_active ? 'Unpublish' : 'Publish'}
+                </button>
+              </div>
             </li>
           )
         })}
