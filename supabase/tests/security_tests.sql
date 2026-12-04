@@ -154,3 +154,14 @@ set local role authenticated;
 insert into public.wishlist_items (user_id, product_id)
 values (gen_random_uuid(), (select id from public.products limit 1));
 rollback;
+
+-- ===== Customer cancel (migration 009) =====
+
+-- TEST N: customer cancels an order that is not theirs. Expected: error "Order not found."
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'customer@test.com'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+select public.cancel_my_order(gen_random_uuid());
+rollback;

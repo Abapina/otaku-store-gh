@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { formatPrice } from '../lib/money'
-import { PAYMENT_LABELS, STATUS_LABELS, STATUS_STYLES, formatDate, getOrder } from '../lib/orders'
+import {
+  PAYMENT_LABELS,
+  STATUS_LABELS,
+  STATUS_STYLES,
+  cancelMyOrder,
+  formatDate,
+  getOrder,
+} from '../lib/orders'
 
 const NEXT_STEP = {
   pending: {
@@ -20,6 +27,10 @@ export default function OrderDetail() {
   const { user, loading } = useAuth()
   const [order, setOrder] = useState(undefined) // undefined = loading, null = not found
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+  const [confirming, setConfirming] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState('')
 
   const userId = user?.id
   useEffect(() => {
@@ -35,7 +46,7 @@ export default function OrderDetail() {
     return () => {
       cancelled = true
     }
-  }, [id, userId])
+  }, [id, userId, reloadKey])
 
   if (loading) return <p className="text-silver">Loading...</p>
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(`/order/${id}`)}`} replace />
@@ -49,6 +60,21 @@ export default function OrderDetail() {
         <Link to="/account" className="mt-4 inline-block text-accent">My account</Link>
       </section>
     )
+  }
+
+  async function handleCancel() {
+    // First click asks, second click cancels (no browser pop-up)
+    if (!confirming) return setConfirming(true)
+    setCancelling(true)
+    setCancelError('')
+    try {
+      await cancelMyOrder(order.id)
+      setReloadKey(k => k + 1)
+    } catch (err) {
+      setCancelError(err.message)
+    }
+    setCancelling(false)
+    setConfirming(false)
   }
 
   const step = NEXT_STEP[order.status]
@@ -66,6 +92,29 @@ export default function OrderDetail() {
       <p className="text-sm text-silver">Placed {formatDate(order.created_at)}</p>
 
       <p className="mt-4 rounded-2xl border border-line bg-panel p-4">{nextStep}</p>
+
+      {order.status === 'pending' && (
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={handleCancel}
+            disabled={cancelling}
+            className="rounded-xl border border-crimson px-4 py-2 text-sm font-semibold text-crimson disabled:opacity-50"
+          >
+            {cancelling ? 'Cancelling...' : confirming ? 'Tap again to cancel this order' : 'Cancel order'}
+          </button>
+          {confirming && !cancelling && (
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className="ml-3 text-sm text-silver underline"
+            >
+              Keep my order
+            </button>
+          )}
+          {cancelError && <p className="mt-2 text-sm text-red-400">{cancelError}</p>}
+        </div>
+      )}
 
       <div className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <ul className="space-y-2 text-sm">

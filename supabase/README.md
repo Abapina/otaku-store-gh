@@ -30,6 +30,9 @@ order and records each file it has applied, so a file only runs once.
    shipping an order takes its items out of stock and cancelling puts them back on sale.
 8. **008_wishlist.sql** — Adds `wishlist_items` (one row per user and product). Customers
    can only see, add and remove their own rows; unpublished products stay hidden.
+9. **009_customer_cancel_order.sql** — Adds `cancel_my_order`, so customers can cancel
+   their own orders while still unpaid. It releases the reserved stock. Paid orders can only
+   be cancelled by an admin.
 
 ## Your connection string
 

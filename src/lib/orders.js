@@ -98,6 +98,12 @@ export async function adminUpdateStatus(orderId, status) {
   if (error) throw new Error(friendly(error, 'Could not update this order.'))
 }
 
+// Customers may cancel their own order while it is unpaid (checked by the database)
+export async function cancelMyOrder(orderId) {
+  const { error } = await supabase.rpc('cancel_my_order', { p_order_id: orderId })
+  if (error) throw new Error(friendly(error, 'Could not cancel this order. Please contact us.'))
+}
+
 export function formatDate(iso) {
   return new Date(iso).toLocaleString('en-GH', {
     day: 'numeric',
