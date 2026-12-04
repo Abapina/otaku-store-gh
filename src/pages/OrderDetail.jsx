@@ -38,7 +38,7 @@ export default function OrderDetail() {
   }, [id, userId])
 
   if (loading) return <p className="text-silver">Loading...</p>
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(`/order/${id}`)}`} replace />
   if (error) return <p className="text-red-400">{error}</p>
   if (order === undefined) return <p className="text-silver">Loading order...</p>
   // RLS hides other people's orders, so "not found" covers those too

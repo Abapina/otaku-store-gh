@@ -62,7 +62,7 @@ export default function Checkout() {
           Log in or create an account to place your order. Your cart is saved.
         </p>
         <Link
-          to="/login"
+          to="/login?next=%2Fcheckout"
           className="mt-6 inline-block rounded-xl bg-accent px-5 py-3 font-bold text-on-accent"
         >
           Log in

@@ -39,7 +39,7 @@ export default function Wishlist() {
       {!user && ids.size > 0 && (
         <p className="mt-2 text-sm text-silver">
           Saved on this device.{' '}
-          <Link to="/login" className="text-accent underline">Log in</Link> to keep them in your account.
+          <Link to="/login?next=%2Fwishlist" className="text-accent underline">Log in</Link> to keep them in your account.
         </p>
       )}
 

@@ -1,6 +1,15 @@
-import { useState } from 'react'
-import { Navigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+
+// Where to go after logging in survives the trip to Google and back here
+const NEXT_KEY = 'otaku-login-next'
+
+// Only same-site paths like "/checkout". Never "//evil.com" or "https://...",
+// so a crafted link cannot send people to another website after they log in.
+function safeNext(value) {
+  return typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : null
+}
 
 const inputClass =
   'w-full rounded-xl border border-white/10 bg-panel px-4 py-3 outline-none focus:border-crimson'
@@ -16,14 +25,26 @@ export default function Login() {
   const [message, setMessage] = useState('')
   // If Google sign-in failed, Supabase sends the user back here with the reason in the URL
   const [error, setError] = useState(oauthErrorFromUrl)
+  const [params] = useSearchParams()
+  const next = safeNext(params.get('next'))
 
-  // Already logged in? Go to the account page.
-  if (!loading && user) return <Navigate to="/account" replace />
+  // Once logged in, forget the saved destination (it has been used)
+  useEffect(() => {
+    if (user) sessionStorage.removeItem(NEXT_KEY)
+  }, [user])
+
+  // Already logged in? Go back where you came from, or to the account page.
+  if (!loading && user) {
+    const destination = next ?? safeNext(sessionStorage.getItem(NEXT_KEY)) ?? '/account'
+    return <Navigate to={destination} replace />
+  }
 
   async function handleGoogle() {
     setError('')
     setMessage('')
     setBusy(true)
+    if (next) sessionStorage.setItem(NEXT_KEY, next)
+    else sessionStorage.removeItem(NEXT_KEY)
     const { error } = await signInWithGoogle() // on success the browser leaves this page
     if (error) {
       setError('Could not start Google sign-in. Please try again.')
