@@ -94,9 +94,9 @@ export default function Login() {
       </button>
 
       <div className="mt-6 flex items-center gap-3 text-xs uppercase tracking-widest text-silver">
-        <span className="h-px flex-1 bg-white/10" />
+        <span className="h-px flex-1 bg-line" />
         or use email
-        <span className="h-px flex-1 bg-white/10" />
+        <span className="h-px flex-1 bg-line" />
       </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-3">

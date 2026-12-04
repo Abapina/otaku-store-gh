@@ -59,7 +59,7 @@ function ProductDetail() {
   if (error) {
     return (
       <div className="rounded-lg border border-crimson bg-panel p-4 text-silver" role="alert">
-        <p className="font-medium text-white">Could not load this product.</p>
+        <p className="font-medium text-fg">Could not load this product.</p>
         <p className="mt-1 text-sm">{error.message}</p>
         <button
           type="button"
@@ -90,12 +90,12 @@ function ProductDetail() {
 
   return (
     <article className="space-y-6">
-      <Link to="/shop" className="inline-flex text-sm font-medium text-silver hover:text-white">
+      <Link to="/shop" className="inline-flex text-sm font-medium text-silver hover:text-fg">
         Back to shop
       </Link>
 
       <div className="grid gap-8 md:grid-cols-2">
-        <div className="aspect-square overflow-hidden rounded-xl border border-panel bg-panel">
+        <div className="aspect-square overflow-hidden rounded-xl border border-line bg-panel">
           {image ? (
             <img src={image} alt={product.name} className="h-full w-full object-cover" />
           ) : (
@@ -117,7 +117,7 @@ function ProductDetail() {
           )}
 
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-3xl font-semibold text-white">{product.name}</h1>
+            <h1 className="text-3xl font-semibold text-fg">{product.name}</h1>
             <button
               type="button"
               onClick={() => wishlist.toggle(product.id)}
@@ -134,7 +134,7 @@ function ProductDetail() {
           </div>
 
           <div className="flex items-baseline gap-3">
-            <span className="text-2xl font-semibold text-white">
+            <span className="text-2xl font-semibold text-fg">
               {formatPrice(price, product.currency)}
             </span>
             {hasDiscount && (
@@ -148,8 +148,8 @@ function ProductDetail() {
             {product.description || 'No description yet.'}
           </p>
 
-          <div className="rounded-lg border border-panel bg-panel p-4 text-sm">
-            <p className="font-medium text-white">
+          <div className="rounded-lg border border-line bg-panel p-4 text-sm">
+            <p className="font-medium text-fg">
               {product.fulfilment_type === 'pre_order' ? 'Pre-order' : 'Ready stock'}
             </p>
             {product.lead_time_text && (
@@ -159,7 +159,7 @@ function ProductDetail() {
 
           {product.variants.length > 1 && (
             <fieldset className="space-y-2">
-              <legend className="mb-2 font-medium text-white">Options</legend>
+              <legend className="mb-2 font-medium text-fg">Options</legend>
               <div className="flex flex-wrap gap-2">
                 {product.variants.map((variant) => (
                   <button
