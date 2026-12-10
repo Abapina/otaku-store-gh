@@ -28,7 +28,7 @@ export default function Shop() {
 
   return (
     <section>
-      <h1 className="font-display text-4xl font-bold">Shop</h1>
+      <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">Shop</h1>
       <p className="text-silver">
         {loading ? 'Loading products…' : `Browse ${products.length} products`}
       </p>
@@ -92,7 +92,7 @@ export default function Shop() {
         ))}
       </div>
 
-      <h2 className="mt-8 font-display text-3xl font-bold">{activeName}</h2>
+      <h2 className="mt-8 font-display text-2xl font-bold tracking-tight">{activeName}</h2>
       {!loading && !error && (
         <p className="text-silver">{shown.length} {shown.length === 1 ? 'item' : 'items'}</p>
       )}
@@ -102,7 +102,7 @@ export default function Shop() {
       {loading && <ProductGridSkeleton count={8} />}
 
       {!loading && !error && (
-        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {shown.map(p => (
             <ProductCard key={p.id} product={p} />
           ))}

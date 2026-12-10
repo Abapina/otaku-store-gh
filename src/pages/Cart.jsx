@@ -72,7 +72,7 @@ export default function Cart() {
           <li key={item.variantId} className="flex gap-3 rounded-2xl border border-line bg-panel p-3">
             <Link to={`/product/${item.slug}`} className="shrink-0">
               {item.image ? (
-                <img src={item.image} alt="" className="h-20 w-20 rounded-xl bg-white object-contain" />
+                <img src={item.image} alt="" className="h-20 w-20 rounded-xl bg-tile object-contain p-1 mix-blend-multiply" />
               ) : (
                 <div className="grid h-20 w-20 place-items-center rounded-xl bg-fg/5 text-silver">
                   <Icon name="store" />

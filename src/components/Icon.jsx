@@ -45,6 +45,7 @@ const ICONS = {
   ),
   arrowUp: <path d="M12 19V5M5 12l7-7 7 7" />,
   arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   shield: (
     <>
       <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />

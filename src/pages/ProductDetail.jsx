@@ -18,6 +18,7 @@ function ProductDetail() {
   const [selectedId, setSelectedId] = useState(null)
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
+  const [photo, setPhoto] = useState(0)
   const { addItem } = useCart()
   const wishlist = useWishlist()
 
@@ -36,6 +37,7 @@ function ProductDetail() {
       setLoading(true)
       setError(null)
       setProduct(null)
+      setPhoto(0)
 
       try {
         const row = await getProductBySlug(slug)
@@ -74,7 +76,8 @@ function ProductDetail() {
 
   if (!product) return <NotFound />
 
-  const image = product.images?.[0]
+  const images = product.images ?? []
+  const image = images[photo] ?? images[0]
   const color = categoryColor(product.categories?.slug)
   // The chosen option, or the first one until the shopper picks
   const selected = product.variants.find(v => v.id === selectedId) ?? product.variants[0]
@@ -90,14 +93,21 @@ function ProductDetail() {
 
   return (
     <article className="space-y-6">
-      <Link to="/shop" className="inline-flex text-sm font-medium text-silver hover:text-fg">
+      <Link to="/shop" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-silver hover:text-fg">
+        <Icon name="arrowRight" className="h-4 w-4 rotate-180" />
         Back to shop
       </Link>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <div className="aspect-square overflow-hidden rounded-xl border border-line bg-panel">
+      <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+        <div>
+        <div className="aspect-square overflow-hidden rounded-3xl bg-tile">
           {image ? (
-            <img src={image} alt={product.name} className="h-full w-full object-cover" />
+            <img
+              key={image}
+              src={image}
+              alt={product.name}
+              className="h-full w-full animate-fade-up object-contain p-6 mix-blend-multiply"
+            />
           ) : (
             <div
               className="flex h-full items-center justify-center text-8xl"
@@ -108,16 +118,39 @@ function ProductDetail() {
             </div>
           )}
         </div>
+        {images.length > 1 && (
+          <div className="mt-3 flex gap-3">
+            {images.map((src, n) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setPhoto(n)}
+                aria-label={`Show photo ${n + 1} of ${images.length}`}
+                aria-pressed={n === photo}
+                className={`h-20 w-20 overflow-hidden rounded-2xl bg-tile p-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  n === photo ? 'ring-2 ring-accent' : 'opacity-60 hover:opacity-100'
+                }`}
+              >
+                <img src={src} alt="" className="h-full w-full object-contain mix-blend-multiply" />
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
 
         <div className="space-y-5">
           {product.categories?.name && (
-            <p className="text-xs font-medium uppercase tracking-wide text-silver">
+            <Link
+              to={`/shop?category=${product.categories.slug}`}
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-silver hover:text-fg"
+            >
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
               {product.categories.name}
-            </p>
+            </Link>
           )}
 
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-3xl font-semibold text-fg">{product.name}</h1>
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-fg md:text-4xl">{product.name}</h1>
             <button
               type="button"
               onClick={() => wishlist.toggle(product.id)}
@@ -134,7 +167,7 @@ function ProductDetail() {
           </div>
 
           <div className="flex items-baseline gap-3">
-            <span className="text-2xl font-semibold text-fg">
+            <span className="font-display text-3xl font-bold text-accent">
               {formatPrice(price, product.currency)}
             </span>
             {hasDiscount && (
@@ -148,18 +181,23 @@ function ProductDetail() {
             {product.description || 'No description yet.'}
           </p>
 
-          <div className="rounded-lg border border-line bg-panel p-4 text-sm">
-            <p className="font-medium text-fg">
-              {product.fulfilment_type === 'pre_order' ? 'Pre-order' : 'Ready stock'}
-            </p>
-            {product.lead_time_text && (
-              <p className="mt-1 text-silver">{product.lead_time_text}</p>
-            )}
+          <div className="flex items-center gap-3 rounded-2xl border border-line bg-panel p-4 text-sm">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-raised text-glow">
+              <Icon name={product.fulfilment_type === 'pre_order' ? 'clock' : 'check'} className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="font-bold text-fg">
+                {product.fulfilment_type === 'pre_order' ? 'Pre-order' : 'In stock'}
+              </p>
+              {product.lead_time_text && (
+                <p className="text-silver">{product.lead_time_text}</p>
+              )}
+            </div>
           </div>
 
           {product.variants.length > 1 && (
             <fieldset className="space-y-2">
-              <legend className="mb-2 font-medium text-fg">Options</legend>
+              <legend className="mb-2 text-sm font-bold uppercase tracking-widest text-silver">Options</legend>
               <div className="flex flex-wrap gap-2">
                 {product.variants.map((variant) => (
                   <button
@@ -173,7 +211,7 @@ function ProductDetail() {
                     className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold ${
                       variant.id === selected.id
                         ? 'bg-accent text-on-accent'
-                        : 'border border-line text-silver'
+                        : 'border border-line text-fg hover:border-fg/40'
                     }`}
                   >
                     {variant.name}
@@ -212,7 +250,7 @@ function ProductDetail() {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="min-h-11 flex-1 rounded-xl bg-accent py-3 font-bold text-on-accent transition-transform active:scale-95"
+                  className="min-h-12 flex-1 rounded-full bg-accent py-3 font-bold text-on-accent shadow-[0_8px_30px_-8px_var(--color-accent)] transition-transform active:scale-95"
                 >
                   {product.fulfilment_type === 'pre_order' ? 'Pre-order now' : 'Add to cart'}
                 </button>
@@ -238,7 +276,7 @@ function ProductDetail() {
 function ProductDetailSkeleton() {
   return (
     <div className="grid animate-pulse gap-8 md:grid-cols-2" aria-hidden="true">
-      <div className="aspect-square rounded-xl bg-panel" />
+      <div className="aspect-square rounded-3xl bg-panel" />
       <div className="space-y-4">
         <div className="h-4 w-1/4 rounded bg-panel" />
         <div className="h-8 w-3/4 rounded bg-panel" />

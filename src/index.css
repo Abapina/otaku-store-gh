@@ -1,33 +1,53 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@900&display=swap");
 @import "tailwindcss";
 
+/* "Anime night" theme: deep navy-black, one neon pink accent, a cyan glow,
+   and light tiles behind product photos (most are shot on white). */
 @theme static {
-  --color-ink: #120d08;
-  --color-panel: #1d160f;
-  --color-accent: #e8890c;
-  --color-on-accent: #1a1004;
-  --color-crimson: #e11d48;
-  --color-silver: #b9aea1;
-  --color-fg: #ffffff;
-  --color-line: rgb(255 255 255 / 0.12);
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --color-ink: #090b14;
+  --color-panel: #121626;
+  --color-raised: #1a1f33;
+  --color-tile: #eceef5;
+  --color-accent: #ff4f8b;
+  --color-on-accent: #1c0510;
+  --color-glow: #4de1ff;
+  --color-crimson: #ff3b5c;
+  --color-silver: #a3a9c2;
+  --color-fg: #f4f5fb;
+  --color-line: rgb(255 255 255 / 0.09);
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
+  --font-jp: "Noto Sans JP", system-ui, sans-serif;
 }
 
 /* Light mode. The theme is switched by the data-theme attribute on <html>. */
 :root[data-theme="light"] {
-  --color-ink: #faf6f0;
+  --color-ink: #f5f6fb;
   --color-panel: #ffffff;
-  --color-accent: #c26f00;
-  --color-silver: #6b5f52;
-  --color-fg: #1a1208;
-  --color-line: rgb(0 0 0 / 0.12);
+  --color-raised: #eef0f7;
+  --color-tile: #f1f2f7;
+  --color-accent: #e0216a;
+  --color-on-accent: #ffffff;
+  --color-glow: #0891b2;
+  --color-silver: #5d6378;
+  --color-fg: #10131f;
+  --color-line: rgb(16 19 31 / 0.1);
 }
 
 body {
   margin: 0;
   background: var(--color-ink);
   color: var(--color-fg);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint night-sky glow behind the page (dark mode only) */
+:root:not([data-theme="light"]) body {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(255 79 139 / 0.12), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 10%, rgb(77 225 255 / 0.08), transparent 60%);
+  background-attachment: fixed;
 }
 
 .no-scrollbar {

@@ -24,16 +24,52 @@ export default function Layout() {
   const { error: wishlistError } = useWishlist()
 
   return (
-    <div className="min-h-screen pb-32">
-      <header className="sticky top-0 z-10 bg-ink/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-on-accent">
-              <Icon name="store" className="h-5 w-5" />
+    <div className="min-h-screen pb-32 md:pb-16">
+      <header className="sticky top-0 z-10 border-b border-line bg-ink/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <Link to="/" className="flex items-center gap-3" aria-label="Otaku Store home">
+            <span
+              className="grid h-10 w-10 place-items-center rounded-xl bg-accent font-jp text-xl text-on-accent shadow-[0_0_24px_-4px_var(--color-accent)]"
+              aria-hidden="true"
+            >
+              オ
             </span>
-            <span className="font-display text-xl font-bold tracking-tight">Otaku Store</span>
+            <span className="leading-none">
+              <span className="block font-display text-base font-bold tracking-tight">OTAKU STORE</span>
+              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.35em] text-silver">
+                Ghana
+              </span>
+            </span>
           </Link>
-          <div className="flex items-center gap-2">
+
+          {/* Desktop navigation; phones use the bottom bar instead */}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+            {TABS.map(tab => (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) =>
+                  `relative flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    isActive ? 'bg-raised text-fg' : 'text-silver hover:text-fg'
+                  }`
+                }
+              >
+                {tab.label}
+                {tab.to === '/cart' && count > 0 && (
+                  <span
+                    key={count}
+                    className="grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-accent px-1 text-[11px] font-bold leading-none text-on-accent"
+                  >
+                    {count > 99 ? '99+' : count}
+                    <span className="sr-only"> items</span>
+                  </span>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-1">
             {isAdmin && (
               <Link
                 to="/admin"
@@ -61,7 +97,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-4">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         {wishlistError && (
           <p className="mb-3 rounded-xl border border-crimson bg-panel p-3 text-sm" role="alert">
             {wishlistError}
@@ -75,7 +111,8 @@ export default function Layout() {
       <ScrollToTopButton />
 
       <nav
-        className="fixed inset-x-3 mx-auto flex max-w-xl items-center justify-between rounded-full border border-line bg-panel/95 p-2 backdrop-blur"
+        aria-label="Main"
+        className="fixed inset-x-3 z-10 mx-auto flex max-w-xl items-center justify-between rounded-full border border-line bg-panel/90 p-2 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-md md:hidden"
         style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
       >
         {TABS.map(tab => (
@@ -97,7 +134,7 @@ export default function Layout() {
                   {tab.to === '/cart' && count > 0 && (
                     <span
                       key={count}
-                      className="absolute -right-2.5 -top-2 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-crimson px-1 text-[11px] font-bold leading-none text-white"
+                      className="absolute -right-2.5 -top-2 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-glow px-1 text-[11px] font-bold leading-none text-ink"
                       aria-hidden="true"
                     >
                       {count > 99 ? '99+' : count}

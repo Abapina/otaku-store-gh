@@ -36,13 +36,13 @@ export default function ProductCard({ product }) {
   const isPreOrder = product.fulfilment_type === 'pre_order'
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl border border-line bg-panel transition-transform duration-200 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <div className="relative">
+    <article className="group flex flex-col rounded-3xl border border-line bg-panel p-2 transition duration-200 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_12px_40px_-16px_var(--color-accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+      <div className="relative overflow-hidden rounded-2xl bg-tile">
         <Link to={`/product/${product.slug}`} className="block">
           {images.length > 0 ? (
             <div
               ref={imageTrackRef}
-              className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-white"
+              className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
               onScroll={e => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
             >
               {images.map(src => (
@@ -51,7 +51,7 @@ export default function ProductCard({ product }) {
                   src={src}
                   alt={product.name}
                   loading="lazy"
-                  className="aspect-square w-full shrink-0 snap-center object-contain"
+                  className="aspect-square w-full shrink-0 snap-center object-contain p-3 mix-blend-multiply transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
               ))}
             </div>
@@ -66,10 +66,9 @@ export default function ProductCard({ product }) {
           )}
         </Link>
 
-        {isPreOrder && (
-          <span className="absolute left-3 top-3 flex items-center gap-1 rounded-lg bg-black/70 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
-            <Icon name="clock" className="h-3 w-3" />
-            Pre-order
+        {discount > 0 && (
+          <span className="absolute left-2 top-2 rounded-full bg-crimson px-2 py-1 text-[11px] font-extrabold text-white">
+            -{discount}%
           </span>
         )}
 
@@ -77,13 +76,15 @@ export default function ProductCard({ product }) {
           onClick={() => wishlist.toggle(product.id)}
           aria-pressed={liked}
           aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-black/60 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-full text-[#1c1f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <Icon name="heart" className={`h-4 w-4 ${liked ? 'animate-pop' : ''}`} filled={liked} />
+          <span className={`grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-sm ${liked ? 'text-crimson' : ''}`}>
+            <Icon name="heart" className={`h-4 w-4 ${liked ? 'animate-pop' : ''}`} filled={liked} />
+          </span>
         </button>
 
         {images.length > 1 && (
-          <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1">
+          <div className="absolute inset-x-0 bottom-0 flex justify-center">
             {images.map((src, i) => (
               <button
                 key={src}
@@ -96,47 +97,47 @@ export default function ProductCard({ product }) {
                     behavior: 'smooth',
                   })
                 }
-                className="grid h-11 w-11 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="grid h-9 w-6 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <span className={`h-2 rounded-full bg-black/70 transition-[width] ${i === slide ? 'w-5' : 'w-2'}`} />
+                <span className={`h-1.5 rounded-full transition-[width] ${i === slide ? 'w-4 bg-[#1c1f2e]' : 'w-1.5 bg-[#1c1f2e]/30'}`} />
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color }}>
+      <div className="flex flex-1 flex-col px-2 pb-1 pt-3">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-silver">
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
           {product.categories?.name}
         </p>
-        <h3 className="mt-1 line-clamp-2 min-h-10 font-semibold leading-tight">{product.name}</h3>
+        <h3 className="mt-1.5 line-clamp-2 min-h-10 font-bold leading-tight">
+          <Link to={`/product/${product.slug}`} className="hover:text-accent">
+            {product.name}
+          </Link>
+        </h3>
 
-        <p className="mt-1 text-xs text-silver">
-          {isPreOrder ? 'Pre-order' : 'Ready to ship'}
-          {product.lead_time_text ? ` · ${product.lead_time_text}` : ''}
-        </p>
-
-        <div className="mt-2 flex flex-wrap items-center gap-x-2">
-          <span className="font-bold">
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="font-display text-base font-bold md:text-lg">
             {formatPrice(product.price_pesewas, product.currency)}
           </span>
           {product.compare_at_price_pesewas && (
-            <>
-              <span className="text-xs text-silver line-through">
-                {formatPrice(product.compare_at_price_pesewas, product.currency)}
-              </span>
-              <span className="rounded bg-crimson/20 px-1.5 py-0.5 text-[11px] font-bold text-crimson">
-                -{discount}%
-              </span>
-            </>
+            <span className="text-xs text-silver line-through">
+              {formatPrice(product.compare_at_price_pesewas, product.currency)}
+            </span>
           )}
         </div>
+
+        <p className={`mt-1 flex items-center gap-1 text-xs ${isPreOrder ? 'text-silver' : 'text-glow'}`}>
+          <Icon name={isPreOrder ? 'clock' : 'check'} className="h-3.5 w-3.5 shrink-0" />
+          {isPreOrder ? (product.lead_time_text || 'Pre-order') : 'In stock, ships now'}
+        </p>
 
         <div className="mt-auto pt-3">
           {hasOptions(product) ? (
             <Link
               to={`/product/${product.slug}`}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-fg/5 py-2.5 text-sm font-semibold transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-raised py-2.5 text-sm font-bold transition hover:bg-accent hover:text-on-accent active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Select options
               <Icon name="arrowRight" className="h-4 w-4" />
@@ -145,7 +146,7 @@ export default function ProductCard({ product }) {
             <button
               onClick={handleAdd}
               disabled={!variant}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-bold text-on-accent transition-transform active:scale-95 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-raised py-2.5 text-sm font-bold transition hover:bg-accent hover:text-on-accent active:scale-95 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <Icon name="cart" className="h-4 w-4" />
               <span aria-live="polite">
