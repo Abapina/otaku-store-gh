@@ -27,3 +27,6 @@ dist-ssr
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# Real catalogue (supplier costs, photos): keep out of git
+catalogue/

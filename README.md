@@ -47,7 +47,6 @@ src/
   context/      AuthContext: session, sign in/up, and the user's role
   lib/          Supabase client, catalog queries, money formatting, theme
   pages/        Route pages (Home, Shop, ProductDetail, Cart, Account, admin/...)
-  data/         Temporary demo data, to be replaced by Supabase queries
 supabase/
   migrations/   Numbered SQL migrations (tables, RLS, storage policies, seed)
   tests/        Security tests to run in the Supabase SQL Editor
