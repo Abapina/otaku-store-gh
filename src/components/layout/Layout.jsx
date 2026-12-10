@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import Icon from '../Icon'
 import ScrollToTopButton from '../ScrollToTopButton'
+import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { getTheme, toggleTheme } from '../../lib/theme'
@@ -18,6 +19,8 @@ export default function Layout() {
   const [theme, setTheme] = useState(getTheme)
   const { pathname } = useLocation()
   const { count } = useCart()
+  // Only shows the link; the admin pages and the database still check the role
+  const { isAdmin } = useAuth()
   const { error: wishlistError } = useWishlist()
 
   return (
@@ -31,6 +34,15 @@ export default function Layout() {
             <span className="font-display text-xl font-bold tracking-tight">Otaku Store</span>
           </Link>
           <div className="flex items-center gap-2">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <Icon name="shield" className="h-4 w-4" />
+                Admin
+              </Link>
+            )}
             <Link
               to="/shop"
               aria-label="Search the shop"
