@@ -108,6 +108,12 @@ export default function AdminOrders() {
                 <p className="text-xs text-silver">
                   {formatDate(o.created_at)} · {PAYMENT_LABELS[o.payment_method]}
                 </p>
+                {o.paid_at && (
+                  <p className={`text-xs font-semibold ${o.status === 'cancelled' ? 'text-crimson' : 'text-silver'}`}>
+                    Paid online {formatDate(o.paid_at)}
+                    {o.status === 'cancelled' && ' · cancelled after paying: refund in Paystack'}
+                  </p>
+                )}
               </div>
               <span className={`rounded-full px-2 py-1 text-xs font-bold ${STATUS_STYLES[o.status]}`}>
                 {STATUS_LABELS[o.status]}

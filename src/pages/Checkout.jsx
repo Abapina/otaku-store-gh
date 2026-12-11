@@ -3,14 +3,14 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { formatPrice } from '../lib/money'
-import { PAYMENT_LABELS, isValidPhone, placeOrder } from '../lib/orders'
+import { CHECKOUT_METHODS, PAYMENT_LABELS, isValidPhone, placeOrder, startPaystack } from '../lib/orders'
 import { supabase } from '../lib/supabase'
 
 const inputClass =
   'w-full rounded-xl border border-line bg-panel px-4 py-3 outline-none focus:border-accent'
 
 const PAYMENT_HINTS = {
-  momo: 'We call you to confirm, then send our MoMo number. Your order ships once payment arrives.',
+  paystack: 'MTN, Telecel or AirtelTigo MoMo, or a bank card. Paid securely through Paystack.',
   cash_on_delivery: 'Pay the rider in cash when your order arrives.',
 }
 
@@ -23,7 +23,7 @@ export default function Checkout() {
     name: '',
     phone: '',
     address: '',
-    paymentMethod: 'momo',
+    paymentMethod: 'paystack',
     notes: '',
   })
   const [placing, setPlacing] = useState(false)
@@ -89,6 +89,15 @@ export default function Checkout() {
     try {
       const orderId = await placeOrder(items, details)
       clear()
+      if (details.paymentMethod === 'paystack') {
+        try {
+          // Off to Paystack's payment page; it sends the customer back to the order
+          window.location.assign(await startPaystack(orderId))
+          return
+        } catch {
+          // The order is saved: its page has a "Pay now" button to try again
+        }
+      }
       navigate(`/order/${orderId}`, { replace: true })
     } catch (err) {
       setError(err.message)
@@ -121,7 +130,8 @@ export default function Checkout() {
           <span>{formatPrice(subtotalPesewas, currency)}</span>
         </div>
         <p className="mt-1 text-xs text-silver">
-          Final prices are confirmed when you place the order. Delivery cost is agreed when we call you.
+          Final prices are confirmed when you place the order. Delivery cost is agreed when we call
+          you and is not part of this payment.
         </p>
       </div>
 
@@ -165,7 +175,7 @@ export default function Checkout() {
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Payment</legend>
           <div className="space-y-2">
-            {Object.entries(PAYMENT_LABELS).map(([value, label]) => (
+            {CHECKOUT_METHODS.map(value => (
               <label
                 key={value}
                 className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${
@@ -181,7 +191,7 @@ export default function Checkout() {
                   className="mt-1 accent-accent"
                 />
                 <span>
-                  <span className="block font-semibold">{label}</span>
+                  <span className="block font-semibold">{PAYMENT_LABELS[value]}</span>
                   <span className="block text-sm text-silver">{PAYMENT_HINTS[value]}</span>
                 </span>
               </label>
@@ -212,7 +222,11 @@ export default function Checkout() {
           disabled={placing}
           className="w-full rounded-xl bg-accent py-3 font-bold text-on-accent disabled:opacity-50"
         >
-          {placing ? 'Placing order...' : 'Place order'}
+          {placing
+            ? 'Placing order...'
+            : details.paymentMethod === 'paystack'
+              ? `Place order and pay ${formatPrice(subtotalPesewas, currency)}`
+              : 'Place order'}
         </button>
       </form>
     </section>

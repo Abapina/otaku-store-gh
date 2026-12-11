@@ -1,0 +1,7 @@
+# Minimal Supabase CLI config, only used to deploy the Edge Function.
+# The paystack function checks the customer's login itself, and Paystack's
+# webhook calls it without a Supabase login, so the gateway check is off.
+project_id = "otaku-store-gh"
+
+[functions.paystack]
+verify_jwt = false

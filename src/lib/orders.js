@@ -19,9 +19,13 @@ export const STATUS_STYLES = {
 }
 
 export const PAYMENT_LABELS = {
-  momo: 'Mobile Money',
+  paystack: 'Pay now: Mobile Money or card',
   cash_on_delivery: 'Cash on delivery',
+  momo: 'Mobile Money (manual)', // older orders only; no longer offered
 }
+
+// What checkout offers, in this order
+export const CHECKOUT_METHODS = ['paystack', 'cash_on_delivery']
 
 // The moves an admin may make from each status (the database enforces the same list)
 export const NEXT_STATUSES = {
@@ -48,7 +52,7 @@ function friendly(error, fallback) {
 }
 
 const ORDER_FIELDS =
-  'id, order_number, status, payment_method, customer_name, phone, delivery_address, notes, subtotal_pesewas, currency, created_at, order_items(id, product_name, variant_name, fulfilment_type, unit_price_pesewas, qty, line_total_pesewas)'
+  'id, order_number, status, payment_method, customer_name, phone, delivery_address, notes, subtotal_pesewas, currency, paid_at, created_at, order_items(id, product_name, variant_name, fulfilment_type, unit_price_pesewas, qty, line_total_pesewas)'
 
 // Sends only variant ids and quantities: prices are looked up by the server.
 // Returns the new order's id.
@@ -96,6 +100,32 @@ export async function adminUpdateStatus(orderId, status) {
     p_status: status,
   })
   if (error) throw new Error(friendly(error, 'Could not update this order.'))
+}
+
+// Paystack (supabase/functions/paystack). The server works out the amount
+// from the order in the database and checks payments with Paystack itself.
+async function callPaystack(body) {
+  const { data, error } = await supabase.functions.invoke('paystack', { body })
+  if (error) {
+    // The function sends { error } with a message written for customers
+    const message = await error.context?.json?.().then(b => b?.error).catch(() => null)
+    throw new Error(message || 'Could not reach the payment service. Please try again.')
+  }
+  return data
+}
+
+// Returns the address of Paystack's payment page for this order
+export async function startPaystack(orderId) {
+  const data = await callPaystack({ action: 'start', order_id: orderId })
+  if (!data?.url) throw new Error('Could not start the payment. Please try again.')
+  return data.url
+}
+
+// Asks the server to check a payment with Paystack. Returns its status,
+// for example 'paid', 'abandoned' or 'failed'.
+export async function verifyPaystack(orderId, reference) {
+  const data = await callPaystack({ action: 'verify', order_id: orderId, reference })
+  return data?.status
 }
 
 // Customers may cancel their own order while it is unpaid (checked by the database)

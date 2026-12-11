@@ -33,6 +33,37 @@ order and records each file it has applied, so a file only runs once.
 9. **009_customer_cancel_order.sql** — Adds `cancel_my_order`, so customers can cancel
    their own orders while still unpaid. It releases the reserved stock. Paid orders can only
    be cancelled by an admin.
+10. **010_paystack.sql** — Adds online payment through Paystack: the `paystack` payment
+    method, `paystack_reference` and `paid_at` on orders, and two functions only the
+    `paystack` Edge Function (service role) can run. It records a payment after checking
+    the amount against the order.
+
+## Paystack (online payment)
+
+Online payment runs in the Edge Function `supabase/functions/paystack/index.ts`. The
+Paystack **secret key lives only in Supabase's function secrets**: never in `.env.local`,
+never in a `VITE_` variable, never in the app code, and never pasted into a chat.
+
+One-time setup, in your own terminal in this folder:
+
+1. Apply the migration: `npm run db:migrate`
+2. Log in to the Supabase CLI: `npx supabase login`
+3. Save your secret key (start with the **test** key, `sk_test_...`):
+   `npx supabase secrets set --project-ref awtpjszaihupuuwlzenw PAYSTACK_SECRET_KEY=sk_test_...`
+4. Deploy the function:
+   `npx supabase functions deploy paystack --project-ref awtpjszaihupuuwlzenw --no-verify-jwt`
+5. In the Paystack dashboard (Settings → API Keys & Webhooks), set the **Test Webhook URL** to
+   `https://awtpjszaihupuuwlzenw.supabase.co/functions/v1/paystack`
+
+When the site is online, also tell the function its address so Paystack can send
+customers back to it (keep localhost for testing):
+`npx supabase secrets set --project-ref awtpjszaihupuuwlzenw SITE_URL=https://your-site.com,http://localhost:5173`
+
+Going live: repeat step 3 with the `sk_live_...` key and set the **Live Webhook URL** to
+the same address. No redeploy is needed.
+
+`--no-verify-jwt` is needed because Paystack's webhook does not log in to Supabase. The
+function checks the customer's login itself, and checks each webhook's signature.
 
 ## Your connection string
 

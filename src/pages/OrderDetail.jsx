@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { formatPrice } from '../lib/money'
 import {
@@ -9,10 +9,24 @@ import {
   cancelMyOrder,
   formatDate,
   getOrder,
+  startPaystack,
+  verifyPaystack,
 } from '../lib/orders'
+
+// What to tell the customer after Paystack sends them back
+const PAYMENT_RESULT = {
+  paid: '',
+  paid_after_cancel:
+    'Your payment arrived after this order was cancelled. We will contact you about a refund.',
+  ongoing: 'Your payment is still being processed. Refresh this page in a minute.',
+  pending: 'Your payment is still being processed. Refresh this page in a minute.',
+  processing: 'Your payment is still being processed. Refresh this page in a minute.',
+}
+const NOT_COMPLETED = 'The payment was not completed, so nothing was charged. You can try again.'
 
 const NEXT_STEP = {
   pending: {
+    paystack: 'Your order is saved. Pay now to confirm it.',
     momo: 'Thank you! We will call you soon to confirm your order and send our MoMo number for payment.',
     cash_on_delivery: 'Thank you! We will call you soon to confirm your order and arrange delivery.',
   },
@@ -31,6 +45,12 @@ export default function OrderDetail() {
   const [confirming, setConfirming] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState('')
+  const [paying, setPaying] = useState(false)
+  const [payNote, setPayNote] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Paystack adds ?reference=... when it sends the customer back here
+  const reference = searchParams.get('reference')
+  const checkedRef = useRef(null)
 
   const userId = user?.id
   useEffect(() => {
@@ -47,6 +67,21 @@ export default function OrderDetail() {
       cancelled = true
     }
   }, [id, userId, reloadKey])
+
+  // Back from Paystack: ask the server to check the payment, then reload
+  const orderId = order?.id
+  const isPaystack = order?.payment_method === 'paystack'
+  useEffect(() => {
+    if (!reference || !orderId || !isPaystack || checkedRef.current === reference) return
+    checkedRef.current = reference
+    verifyPaystack(orderId, reference)
+      .then(status => setPayNote(PAYMENT_RESULT[status] ?? NOT_COMPLETED))
+      .catch(err => setPayNote(err.message))
+      .finally(() => {
+        setSearchParams({}, { replace: true })
+        setReloadKey(k => k + 1)
+      })
+  }, [reference, orderId, isPaystack, setSearchParams])
 
   if (loading) return <p className="text-silver">Loading...</p>
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(`/order/${id}`)}`} replace />
@@ -77,8 +112,21 @@ export default function OrderDetail() {
     setConfirming(false)
   }
 
+  async function handlePay() {
+    setPaying(true)
+    setPayNote('')
+    try {
+      window.location.assign(await startPaystack(order.id))
+    } catch (err) {
+      setPayNote(err.message)
+      setPaying(false)
+    }
+  }
+
   const step = NEXT_STEP[order.status]
   const nextStep = typeof step === 'string' ? step : step[order.payment_method]
+  const checkingPayment = Boolean(reference) && isPaystack
+  const canPay = order.status === 'pending' && isPaystack && !order.paid_at
 
   return (
     <section className="mx-auto max-w-xl">
@@ -91,9 +139,30 @@ export default function OrderDetail() {
       </div>
       <p className="text-sm text-silver">Placed {formatDate(order.created_at)}</p>
 
-      <p className="mt-4 rounded-2xl border border-line bg-panel p-4">{nextStep}</p>
+      <p className="mt-4 rounded-2xl border border-line bg-panel p-4">
+        {checkingPayment ? 'Checking your payment with Paystack...' : nextStep}
+      </p>
 
-      {order.status === 'pending' && (
+      {payNote && !checkingPayment && (
+        <p className="mt-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 text-sm" role="status">
+          {payNote}
+        </p>
+      )}
+
+      {canPay && !checkingPayment && (
+        <button
+          type="button"
+          onClick={handlePay}
+          disabled={paying}
+          className="mt-3 min-h-12 w-full rounded-full bg-accent py-3 font-bold text-on-accent disabled:opacity-50"
+        >
+          {paying
+            ? 'Opening Paystack...'
+            : `Pay ${formatPrice(order.subtotal_pesewas, order.currency)} now`}
+        </button>
+      )}
+
+      {order.status === 'pending' && !checkingPayment && (
         <div className="mt-3">
           <button
             type="button"

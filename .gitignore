@@ -30,3 +30,6 @@ dist-ssr
 
 # Real catalogue (supplier costs, photos): keep out of git
 catalogue/
+
+# Supabase CLI local state
+supabase/.temp/
