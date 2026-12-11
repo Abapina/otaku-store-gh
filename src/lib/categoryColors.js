@@ -1,14 +1,15 @@
 // One accent color per category, keyed by category slug.
 export const CATEGORY_COLORS = {
-  clothes: '#ff4d6d',
-  bracelets: '#ffb703',
-  necklaces: '#4cc9f0',
-  bands: '#80ed99',
-  'phone-cases': '#b388ff',
-  accessories: '#ff8c42',
+// Kept to reds and greys to match the red and black theme.
+  clothes: '#e1192e',
+  bracelets: '#ff6b6b',
+  necklaces: '#a1a1aa',
+  bands: '#ff8f8f',
+  'phone-cases': '#d4d4d8',
+  accessories: '#ff6b6b',
 }
 
-export const DEFAULT_CATEGORY_COLOR = '#c0c4cc'
+export const DEFAULT_CATEGORY_COLOR = '#a1a1aa'
 
 export function categoryColor(slug) {
   return CATEGORY_COLORS[slug] ?? DEFAULT_CATEGORY_COLOR

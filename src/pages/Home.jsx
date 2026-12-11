@@ -136,7 +136,7 @@ function Storefront({ featured }) {
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-glow/15 blur-3xl"
+        className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-accent/10 blur-3xl"
         aria-hidden="true"
       />
       <p
@@ -200,9 +200,9 @@ function Storefront({ featured }) {
                   </span>
                 )}
               </div>
-              <div className="flex items-end justify-between gap-3 bg-[#0f1220] px-5 py-4 text-white">
+              <div className="flex items-end justify-between gap-3 bg-[#111113] px-5 py-4 text-white">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#ff4f8b]">New in</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#ff4255]">New in</p>
                   <p className="mt-1 truncate font-bold">{item.name}</p>
                 </div>
                 <p className="shrink-0 font-display font-bold">{formatPrice(item.price_pesewas, item.currency)}</p>

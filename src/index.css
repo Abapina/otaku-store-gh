@@ -1,19 +1,22 @@
 @import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@900&display=swap");
 @import "tailwindcss";
 
-/* "Anime night" theme: deep navy-black, one neon pink accent, a cyan glow,
-   and light tiles behind product photos (most are shot on white). */
+/* Red and black theme. Neutral (not blue) blacks and greys so the red is
+   the only colour on the page besides the product photos.
+   --color-accent fills buttons and badges (white text on it is 5:1);
+   --color-accent-text is a brighter red for small red text on black. */
 @theme static {
-  --color-ink: #090b14;
-  --color-panel: #121626;
-  --color-raised: #1a1f33;
-  --color-tile: #eceef5;
-  --color-accent: #ff4f8b;
-  --color-on-accent: #1c0510;
-  --color-glow: #4de1ff;
-  --color-crimson: #ff3b5c;
-  --color-silver: #a3a9c2;
-  --color-fg: #f4f5fb;
+  --color-ink: #0b0b0c;
+  --color-panel: #151517;
+  --color-raised: #212124;
+  --color-tile: #ececee;
+  --color-accent: #e1192e;
+  --color-accent-text: #ff4255;
+  --color-on-accent: #ffffff;
+  --color-glow: #f4f4f5;
+  --color-crimson: #ff4255;
+  --color-silver: #a1a1aa;
+  --color-fg: #f5f5f5;
   --color-line: rgb(255 255 255 / 0.09);
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
@@ -22,16 +25,23 @@
 
 /* Light mode. The theme is switched by the data-theme attribute on <html>. */
 :root[data-theme="light"] {
-  --color-ink: #f5f6fb;
+  --color-ink: #f6f6f7;
   --color-panel: #ffffff;
-  --color-raised: #eef0f7;
-  --color-tile: #f1f2f7;
-  --color-accent: #e0216a;
+  --color-raised: #ededef;
+  --color-tile: #f1f1f3;
+  --color-accent: #c8102e;
+  --color-accent-text: #c8102e;
   --color-on-accent: #ffffff;
-  --color-glow: #0891b2;
-  --color-silver: #5d6378;
-  --color-fg: #10131f;
-  --color-line: rgb(16 19 31 / 0.1);
+  --color-glow: #0b0b0c;
+  --color-crimson: #c8102e;
+  --color-silver: #52525b;
+  --color-fg: #0b0b0c;
+  --color-line: rgb(0 0 0 / 0.1);
+}
+
+/* Small red text uses the brighter red so it stays readable on black */
+.text-accent {
+  color: var(--color-accent-text);
 }
 
 body {
@@ -42,11 +52,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Faint night-sky glow behind the page (dark mode only) */
+/* Faint red glow at the top of the page (dark mode only) */
 :root:not([data-theme="light"]) body {
   background-image:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(255 79 139 / 0.12), transparent 60%),
-    radial-gradient(50rem 30rem at -10% 10%, rgb(77 225 255 / 0.08), transparent 60%);
+    radial-gradient(60rem 30rem at 85% -10%, rgb(225 25 46 / 0.14), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 10%, rgb(255 255 255 / 0.03), transparent 60%);
   background-attachment: fixed;
 }
 

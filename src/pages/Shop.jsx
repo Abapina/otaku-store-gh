@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router'
 import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
 import { CatalogError, ProductGridSkeleton } from '../components/CatalogStatus'
-import { categoryColor } from '../lib/categoryColors'
 import { useCatalog } from '../lib/useCatalog'
 
 export default function Shop() {
@@ -54,24 +53,18 @@ export default function Shop() {
         >
           All
         </button>
-        {categories.map(c => {
-          const color = categoryColor(c.slug)
-          const active = category === c.slug
-          return (
-            <button
-              key={c.slug}
-              onClick={() => chooseCategory(c.slug)}
-              className="min-h-11 shrink-0 rounded-full border px-5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              style={
-                active
-                  ? { background: color, borderColor: color, color: 'var(--color-on-accent)' }
-                  : { borderColor: `${color}88`, color }
-              }
-            >
-              {c.name}
-            </button>
-          )
-        })}
+        {categories.map(c => (
+          <button
+            key={c.slug}
+            onClick={() => chooseCategory(c.slug)}
+            aria-pressed={category === c.slug}
+            className={`min-h-11 shrink-0 rounded-full border px-5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              category === c.slug ? 'border-accent bg-accent text-on-accent' : 'border-line hover:border-fg/30'
+            }`}
+          >
+            {c.name}
+          </button>
+        ))}
       </div>
 
       <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto border-t border-line px-4 pt-3">

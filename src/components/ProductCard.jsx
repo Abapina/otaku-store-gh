@@ -76,7 +76,7 @@ export default function ProductCard({ product }) {
           onClick={() => wishlist.toggle(product.id)}
           aria-pressed={liked}
           aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-full text-[#1c1f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-full text-[#111113] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span className={`grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-sm ${liked ? 'text-crimson' : ''}`}>
             <Icon name="heart" className={`h-4 w-4 ${liked ? 'animate-pop' : ''}`} filled={liked} />
@@ -99,7 +99,7 @@ export default function ProductCard({ product }) {
                 }
                 className="grid h-9 w-6 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <span className={`h-1.5 rounded-full transition-[width] ${i === slide ? 'w-4 bg-[#1c1f2e]' : 'w-1.5 bg-[#1c1f2e]/30'}`} />
+                <span className={`h-1.5 rounded-full transition-[width] ${i === slide ? 'w-4 bg-[#111113]' : 'w-1.5 bg-[#111113]/30'}`} />
               </button>
             ))}
           </div>
