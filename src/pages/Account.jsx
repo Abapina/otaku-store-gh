@@ -71,7 +71,10 @@ export default function Account() {
 
       <MyOrders userId={user.id} />
 
-      <button onClick={signOut} className="mt-6 text-sm text-silver underline">
+      <button
+        onClick={signOut}
+        className="mt-6 flex min-h-11 w-full items-center justify-center rounded-xl border border-fg/15 bg-panel font-semibold text-silver transition-colors hover:border-accent/60 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
         Log out
       </button>
     </section>

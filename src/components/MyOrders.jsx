@@ -23,23 +23,29 @@ export default function MyOrders({ userId }) {
   }, [userId])
 
   return (
-    <div className="mt-10">
+    <div className="mt-8 rounded-2xl border border-fg/15 bg-panel p-4">
       <h2 className="text-xl font-extrabold">My orders</h2>
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
       {!orders && !error && <p className="mt-2 text-sm text-silver">Loading...</p>}
       {orders?.length === 0 && (
-        <p className="mt-2 text-sm text-silver">
-          No orders yet. <Link to="/shop" className="text-accent underline">Start shopping</Link>
-        </p>
+        <div className="mt-2">
+          <p className="text-sm text-silver">No orders yet.</p>
+          <Link
+            to="/shop"
+            className="mt-3 flex min-h-11 items-center justify-center rounded-xl border border-accent/60 font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Start shopping
+          </Link>
+        </div>
       )}
-      <ul className="mt-3 space-y-2">
+      {orders?.length > 0 && <ul className="mt-3 space-y-2">
         {orders?.map(o => {
           const count = o.order_items.reduce((sum, i) => sum + i.qty, 0)
           return (
             <li key={o.id}>
               <Link
                 to={`/order/${o.id}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-panel p-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-fg/10 bg-raised p-3 transition-colors hover:border-accent/60"
               >
                 <div>
                   <p className="font-semibold">#{o.order_number}</p>
@@ -55,7 +61,7 @@ export default function MyOrders({ userId }) {
             </li>
           )
         })}
-      </ul>
+      </ul>}
     </div>
   )
 }
