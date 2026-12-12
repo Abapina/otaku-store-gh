@@ -108,6 +108,13 @@ export default function Layout() {
         </div>
       </main>
 
+      <footer className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-5 text-xs text-silver">
+        <span>© {new Date().getFullYear()} Otaku Store GH</span>
+        <Link to="/privacy" className="underline hover:text-fg">
+          Privacy policy
+        </Link>
+      </footer>
+
       <ScrollToTopButton />
 
       <nav

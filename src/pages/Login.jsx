@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
 // Where to go after logging in survives the trip to Google and back here
@@ -92,6 +92,14 @@ export default function Login() {
         <GoogleLogo />
         Continue with Google
       </button>
+
+      <p className="mt-2 text-center text-xs text-silver">
+        See how we use your details in our{' '}
+        <Link to="/privacy" className="underline">
+          privacy policy
+        </Link>
+        .
+      </p>
 
       <div className="mt-6 flex items-center gap-3 text-xs uppercase tracking-widest text-silver">
         <span className="h-px flex-1 bg-line" />

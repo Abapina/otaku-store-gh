@@ -12,6 +12,7 @@ import Account from './pages/Account'
 import Checkout from './pages/Checkout'
 import OrderDetail from './pages/OrderDetail'
 import NotFound from './pages/NotFound'
+import Privacy from './pages/Privacy'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminProducts from './pages/admin/AdminProducts'
 import AdminProductForm from './pages/admin/AdminProductForm'
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="account" element={<Account />} />
         <Route path="checkout" element={<Checkout />} />
         <Route path="order/:id" element={<OrderDetail />} />
+        <Route path="privacy" element={<Privacy />} />
       </Route>
 
       <Route path="admin" element={<RequireAdmin />}>
