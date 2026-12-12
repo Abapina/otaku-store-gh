@@ -114,6 +114,12 @@ export default function AdminOrders() {
                     {o.status === 'cancelled' && ' · cancelled after paying: refund in Paystack'}
                   </p>
                 )}
+                {o.extra_payment_references?.length > 0 && (
+                  <p className="text-xs font-semibold text-crimson">
+                    Paid {o.extra_payment_references.length + 1} times: refund{' '}
+                    {o.extra_payment_references.join(', ')} in Paystack
+                  </p>
+                )}
               </div>
               <span className={`rounded-full px-2 py-1 text-xs font-bold ${STATUS_STYLES[o.status]}`}>
                 {STATUS_LABELS[o.status]}

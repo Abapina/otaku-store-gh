@@ -37,18 +37,28 @@ const admin = createClient(
   { auth: { persistSession: false } },
 )
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+// Browsers may only call this function from our own site (SITE_URL).
+// Paystack's webhook is a server call and does not use CORS at all.
+let allowOrigin = SITE_URLS[0] ?? ''
+function cors() {
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  }
 }
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, 'Content-Type': 'application/json' },
+    headers: { ...cors(), 'Content-Type': 'application/json' },
   })
 }
+
+// "Pay now" clicked again within this time reuses nothing and is refused,
+// so one customer cannot flood Paystack with new transactions.
+const START_COOLDOWN_MS = 20_000
 
 // Errors meant for the customer
 class UserError extends Error {}
@@ -164,7 +174,7 @@ async function handleCustomer(req: Request) {
   // Only the customer's OWN order
   const { data: order, error } = await admin
     .from('orders')
-    .select('id, order_number, user_id, status, payment_method, subtotal_pesewas, currency, paid_at, paystack_reference')
+    .select('id, order_number, user_id, status, payment_method, subtotal_pesewas, currency, paid_at, paystack_reference, paystack_started_at')
     .eq('id', orderId)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -179,6 +189,10 @@ async function handleCustomer(req: Request) {
     if (order.status !== 'pending') return json({ error: 'This order can no longer be paid.' }, 400)
     if (!(order.subtotal_pesewas > 0)) return json({ error: 'This order has nothing to pay.' }, 400)
     if (!user.email) return json({ error: 'Your account needs an email address to pay online.' }, 400)
+    const startedAgo = Date.now() - new Date(order.paystack_started_at ?? 0).getTime()
+    if (startedAgo < START_COOLDOWN_MS) {
+      return json({ error: 'Payment was just started. Please wait a few seconds and try again.' }, 429)
+    }
 
     // Send the customer back to the site they came from, if it is one of ours
     const origin = (req.headers.get('Origin') ?? '').replace(/\/+$/, '')
@@ -219,7 +233,9 @@ async function handleCustomer(req: Request) {
 }
 
 Deno.serve(async req => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
+  const origin = (req.headers.get('Origin') ?? '').replace(/\/+$/, '')
+  allowOrigin = SITE_URLS.includes(origin) ? origin : (SITE_URLS[0] ?? '')
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors() })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
   if (!SECRET) {
     console.error('PAYSTACK_SECRET_KEY is not set')

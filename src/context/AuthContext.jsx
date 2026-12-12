@@ -67,6 +67,13 @@ export function AuthProvider({ children }) {
         provider: 'google',
         options: { redirectTo: `${window.location.origin}/login` },
       }),
+    // Always "succeeds" from the customer's point of view (see Login), so nobody
+    // can use it to find out which emails have accounts.
+    requestPasswordReset: email =>
+      supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      }),
+    updatePassword: password => supabase.auth.updateUser({ password }),
     signOut: () => supabase.auth.signOut(),
   }
 

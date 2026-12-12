@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { newPasswordProblem } from '../lib/password'
 
 // Where to go after logging in survives the trip to Google and back here
 const NEXT_KEY = 'otaku-login-next'
@@ -15,7 +16,7 @@ const inputClass =
   'w-full rounded-xl border border-white/10 bg-panel px-4 py-3 outline-none focus:border-crimson'
 
 export default function Login() {
-  const { user, loading, signIn, signUp, signInWithGoogle } = useAuth()
+  const { user, loading, signIn, signUp, signInWithGoogle, requestPasswordReset } = useAuth()
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
@@ -56,8 +57,10 @@ export default function Login() {
     e.preventDefault()
     setError('')
     setMessage('')
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.')
+    // Rules apply to NEW passwords only, so older accounts can still log in
+    const problem = mode === 'signup' ? newPasswordProblem(password) : ''
+    if (problem) {
+      setError(problem)
       return
     }
     if (mode === 'signup' && password !== confirmPassword) {
@@ -75,6 +78,20 @@ export default function Login() {
       if (error) setError('Incorrect email or password.')
     }
     setBusy(false)
+  }
+
+  async function handleForgot() {
+    setError('')
+    setMessage('')
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError('Type your email address above first, then tap "Forgot password?".')
+      return
+    }
+    setBusy(true)
+    await requestPasswordReset(email.trim())
+    setBusy(false)
+    // The same message whether or not the email has an account
+    setMessage('If an account uses that email, we have sent it a link to set a new password.')
   }
 
   return (
@@ -129,7 +146,7 @@ export default function Login() {
         <input
           className={inputClass}
           type="password"
-          placeholder="Password (8+ characters)"
+          placeholder={mode === 'signup' ? 'Password (8+ characters, a letter and a number)' : 'Password'}
           value={password}
           onChange={e => setPassword(e.target.value)}
           autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
@@ -157,6 +174,17 @@ export default function Login() {
           {busy ? 'Please wait...' : mode === 'signin' ? 'Log in' : 'Sign up'}
         </button>
       </form>
+
+      {mode === 'signin' && (
+        <button
+          type="button"
+          onClick={handleForgot}
+          disabled={busy}
+          className="mt-4 block text-sm text-silver underline disabled:opacity-50"
+        >
+          Forgot password?
+        </button>
+      )}
 
       <button
         onClick={() => {

@@ -165,3 +165,76 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 select public.cancel_my_order(gen_random_uuid());
 rollback;
+
+-- ===== Paystack (migrations 010 and 011) =====
+
+-- TEST O: customer records a fake payment. Expected: permission denied for function confirm_paystack_payment
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'customer@test.com'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+select public.confirm_paystack_payment(gen_random_uuid(), 'FAKE', 100, 'GHS');
+rollback;
+
+-- TEST P: customer sets a payment reference. Expected: permission denied for function set_paystack_reference
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'customer@test.com'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+select public.set_paystack_reference(gen_random_uuid(), 'FAKE');
+rollback;
+
+-- ===== Security hardening (migration 012) =====
+
+-- TEST Q: customer reads or writes the audit log. Expected: first query 0 rows, then
+-- (run the insert on its own) permission denied for table admin_audit_log
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'customer@test.com'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+select count(*) as audit_rows_visible from public.admin_audit_log;
+-- insert into public.admin_audit_log (table_name, action, changes) values ('x', 'x', '{}');
+rollback;
+
+-- TEST R: customer places a 4th unpaid order. Expected: the first three succeed, the
+-- fourth fails with "You already have 3 unpaid orders..."
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'customer@test.com'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+select public.place_order(
+  jsonb_build_array(jsonb_build_object('variant_id',
+    (select v.id from public.product_variants v join public.products p on p.id = v.product_id
+     where v.is_active and p.is_active and p.fulfilment_type = 'pre_order' limit 1), 'qty', 1)),
+  'Test Customer', '0241234567', 'Test address, Accra', 'cash_on_delivery')
+from generate_series(1, 4);
+rollback;
+
+-- TEST S: customer saves a bad phone number. Expected: violates check constraint "profiles_phone_format"
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'customer@test.com'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+update public.profiles set phone = '<script>alert(1)</script>'
+where id = (select auth.uid());
+rollback;
+
+-- TEST T: photo bucket limits. Expected: 5242880 and {image/jpeg,image/png,image/webp,image/gif}
+select file_size_limit, allowed_mime_types from storage.buckets where id = 'product-images';
+
+-- TEST U: an admin price change is logged. Expected: one row, table products, action UPDATE,
+-- changes = {"price_pesewas": {"old": ..., "new": 99999}}, actor = your admin user id
+begin;
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'YOUR_EMAIL_HERE'),
+                    'role', 'authenticated')::text, true);
+set local role authenticated;
+update public.products set price_pesewas = 99999
+where id = (select id from public.products where is_active limit 1);
+select actor, table_name, action, changes from public.admin_audit_log order by id desc limit 1;
+rollback;

@@ -43,6 +43,11 @@ export default function Account() {
       .from('profiles')
       .update({ display_name: displayName.trim(), phone: phone.trim() })
       .eq('id', user.id)
+    if (error?.code === '23514') {
+      // A database check failed: name too long or phone not a phone number
+      setStatus('Check your phone number (digits only, e.g. 0241234567).')
+      return
+    }
     setStatus(error ? 'Could not save. Please try again.' : 'Saved.')
   }
 
@@ -55,12 +60,15 @@ export default function Account() {
         <input
           className={inputClass}
           placeholder="Your name"
+          maxLength={100}
           value={displayName}
           onChange={e => setDisplayName(e.target.value)}
         />
         <input
           className={inputClass}
           placeholder="Phone (for delivery)"
+          maxLength={20}
+          inputMode="tel"
           value={phone}
           onChange={e => setPhone(e.target.value)}
           autoComplete="tel"

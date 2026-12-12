@@ -5,6 +5,8 @@ import { supabase } from './supabase'
 
 const BUCKET = 'product-images'
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024 // 5 MB
+// The same types the product-images bucket accepts (migration 012). No SVG.
+export const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }
 
 // "Naruto Hoodie!" -> "naruto-hoodie"
 export function slugify(text) {
@@ -57,13 +59,14 @@ export async function getProductForEdit(id) {
 
 // Uploads one image file and returns its public URL.
 export async function uploadProductImage(file) {
-  if (!file.type.startsWith('image/')) {
-    throw new Error(`"${file.name}" is not an image.`)
+  const ext = IMAGE_TYPES[file.type]
+  if (!ext) {
+    throw new Error(`"${file.name}" must be a JPG, PNG, WebP or GIF image.`)
   }
   if (file.size > MAX_IMAGE_BYTES) {
     throw new Error(`"${file.name}" is larger than 5 MB.`)
   }
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  // The extension comes from the checked type, never from the file name
   // A random name means two uploads can never overwrite each other
   const path = `products/${crypto.randomUUID()}.${ext}`
   const { error } = await supabase.storage

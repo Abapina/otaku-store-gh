@@ -52,7 +52,7 @@ function friendly(error, fallback) {
 }
 
 const ORDER_FIELDS =
-  'id, order_number, status, payment_method, customer_name, phone, delivery_address, notes, subtotal_pesewas, currency, paid_at, created_at, order_items(id, product_name, variant_name, fulfilment_type, unit_price_pesewas, qty, line_total_pesewas)'
+  'id, order_number, status, payment_method, customer_name, phone, delivery_address, notes, subtotal_pesewas, currency, paid_at, extra_payment_references, created_at, order_items(id, product_name, variant_name, fulfilment_type, unit_price_pesewas, qty, line_total_pesewas)'
 
 // Sends only variant ids and quantities: prices are looked up by the server.
 // Returns the new order's id.
